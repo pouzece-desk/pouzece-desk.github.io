@@ -118,7 +118,7 @@ export const CARRIERS = Object.freeze([
           {
             "max_kg": 0.5,
             "price_rsd": 420,
-            "quote": "до 0,5 000496 ezozee 420,00"
+            "quote": "до 0,5 420,00"
           },
           {
             "max_kg": 1,
@@ -150,7 +150,7 @@ export const CARRIERS = Object.freeze([
           "from_kg": 20,
           "to_kg": 50,
           "per_kg_rsd": 60,
-          "quote": "1.100,00 За пошиљке преко 20 kg до 50 kg aa сваки килограм или део 60,00 килограма (уколико постоје техничке могућности)"
+          "quote": "1.100,00 За пошиљке преко 20 kg до 50 kg за сваки килограм или део 60,00 килограма (уколико постоје техничке могућности)"
         },
         "max_kg": 50,
         "max_kg_quote": "при чему максимална маса пошиљке не може бити већа од 50 kg",
@@ -245,7 +245,7 @@ export const CARRIERS = Object.freeze([
         ],
         "over_max": null,
         "max_kg": 15,
-        "max_kg_quote": "„Данас за сутра-испорука на пакетомату\" могу бити максимално до 15 килограма",
+        "max_kg_quote": "„Данас за сутра-испорука на пакетомату” могу бити максимално до 15 килограма",
         "max_kg_source": "posta_pe_ups3",
         "notes_en": "Same price table as post-office delivery (one table covers both). Max 15 kg, so the 10-20 kg band applies only up to 15 kg. Hand-in at a post office counter only.",
         "source": "posta_pe_ups3"
@@ -287,7 +287,7 @@ export const CARRIERS = Object.freeze([
           "from_kg": 20,
           "to_kg": 31.5,
           "per_kg_rsd": 40,
-          "quote": "882,00 преко 20 до 31,5 kg за сваки kg unu део од 40,00 kg (пријем у одређеним поштама)",
+          "quote": "882,00 преко 20 до 31,5 kg за сваки kg или део од 40,00 kg (пријем у одређеним поштама)",
           "source": "posta_pe_ups3"
         },
         "max_kg": 31.5,
@@ -313,7 +313,7 @@ export const CARRIERS = Object.freeze([
         "cod_limit_quote": "Откупни износ не може бити већи од означене вредности пакета, осим у случају када укључује износ поштарине.",
         "source": "posta_jp_ups3",
         "cod_limit_source": "posta_ou_upu",
-        "cod_limit_over_10kg_quote": "Откупни износ не може бити већu од означене вредности пакета, осим у случају када укључује износ поштарине.",
+        "cod_limit_over_10kg_quote": "Откупни износ не може бити већи од означене вредности пакета, осим у случају када укључује износ поштарине.",
         "cod_limit_over_10kg_source": "posta_ou"
       }
     ],
@@ -325,7 +325,7 @@ export const CARRIERS = Object.freeze([
         "rule": "+300 RSD when any dimension exceeds 60x50x50 cm; applies to Danas za sutra, Danas za danas, Danas za odmah and Danas za sutra-isporuka u pošti (not listed for parcel locker). Max sum of length and girth 300 cm, longest side 150 cm.",
         "amount_rsd": 300,
         "percent": null,
-        "quote": "Уручење пошиљака нестандардних димензија** 300,00 (преко димензија 60х50к50 ст)",
+        "quote": "Уручење пошиљака нестандардних димензија** 300,00 (преко димензија 60x50x50 cm)",
         "source": "posta_pe_ups3"
       },
       {
@@ -360,7 +360,7 @@ export const CARRIERS = Object.freeze([
           }
         ],
         "payer": "recipient (unless otherwise agreed in a contract with the sender)",
-        "payer_quote": "Поштарину за уплату откупног износа у корист пошиљаоца плаћа прималац приликом уручења откупне пошиљке, осим кадаје уговором са пошиљаоцем другачије уређено.",
+        "payer_quote": "Поштарину за уплату откупног износа у корист пошиљаоца плаћа прималац приликом уручења откупне пошиљке, осим када је уговором са пошиљаоцем другачије уређено.",
         "payer_source": "posta_ou",
         "applies_to": "COD amount transferred to the sender's bank account by payment order (nalog za uplatu), except contract payments",
         "source": "posta_payment",
@@ -377,9 +377,9 @@ export const CARRIERS = Object.freeze([
               "percent": 2.5
             }
           ],
-          "note_en": "OCR renders ПостНет as ПостПет. The same section lists a separate 'Пренос ПостНет упутнице' line (60 RSD counter / 180 RSD home payout) whose relation to COD payout is not explained.",
+          "note_en": "The same section lists a separate 'Пренос ПостНет упутнице' line (60 RSD counter / 180 RSD home payout) whose relation to COD payout is not explained.",
           "source": "posta_jp_ups3",
-          "quote": "ПостПет упутница са исплатом на шалтеру Скале вредности: за износ уплате до 1.000,00 динара 25,00 за износ уплате преко 1.000,00 динара 2,5 % од износа уплате"
+          "quote": "ПостНет упутница са исплатом на шалтеру Скале вредности: за износ уплате до 1.000,00 динара 25,00 за износ уплате преко 1.000,00 динара 2,5 % од износа уплате"
         }
       },
       "max_cod_rsd": null,
@@ -396,8 +396,8 @@ export const CARRIERS = Object.freeze([
       "box_sizes_cm": null,
       "payment_methods_en": null,
       "quotes": [
-        "„Данас за сутра-испорука на пакетомату\" могу бити максимално до 15 килограма",
-        "*Додаје се на основу цену по маси за услуге: „Данас за сутра\", „Данас за данас\", „Данас за одмах\", „Данас за сутра - испорука у пошти\" и„Данас за сутра - испорука на пакетомату\"."
+        "„Данас за сутра-испорука на пакетомату” могу бити максимално до 15 килограма",
+        "*Додаје се на основу цену по маси за услуге: „Данас за сутра”, „Данас за данас”, „Данас за одмах”, „Данас за сутра - испорука у пошти” и „Данас за сутра - испорука на пакетомату\"."
       ],
       "notes_en": "COD allowed is inferred from the price list footnote: the COD fee is added to the weight price of the parcel-locker service. Box sizes and how the recipient pays at the locker are not published in these documents.",
       "source": "posta_pe_ups3"
@@ -418,7 +418,7 @@ export const CARRIERS = Object.freeze([
       "prices_include_vat": true,
       "note": "Price list shows both net and VAT-inclusive (20%) prices; values stored here are the VAT-inclusive column.",
       "source": "dexpress_ups",
-      "quote": "Cena bez PDV-a [ din ] Cena sa PDV-om [ din ] до 0,5 375,00 450,00"
+      "quote": "Cena bez PDV-a [ din ] Cena sa PDV-om [ din ] do 0,5 375,00 450,00"
     },
     "services": [
       {
@@ -429,49 +429,49 @@ export const CARRIERS = Object.freeze([
           {
             "max_kg": 0.5,
             "price_rsd": 450,
-            "quote": "до 0,5 375,00 450,00"
+            "quote": "do 0,5 375,00 450,00"
           },
           {
             "max_kg": 1,
             "price_rsd": 500,
-            "quote": "0,51- 1 416,67 500,00"
+            "quote": "0,51 - 1 416,67 500,00"
           },
           {
             "max_kg": 2,
             "price_rsd": 600,
-            "quote": "1,01- 2 500,00 600,00"
+            "quote": "1,01 - 2 500,00 600,00"
           },
           {
             "max_kg": 5,
             "price_rsd": 924,
-            "quote": "2,01- 5 • 770,00 924,00"
+            "quote": "2,01 - 5 770,00 924,00"
           },
           {
             "max_kg": 10,
             "price_rsd": 1020,
-            "quote": "5,01- 10 850,00 1.020,00"
+            "quote": "5,01 - 10 850,00 1.020,00"
           },
           {
             "max_kg": 20,
             "price_rsd": 1386,
-            "quote": "10,01- 20 • 1.155,00 1.386,00"
+            "quote": "10,01 - 20 1.155,00 1.386,00"
           },
           {
             "max_kg": 30,
             "price_rsd": 1600,
-            "quote": "20,01- 30 1.333,33 1.600,00"
+            "quote": "20,01 - 30 1.333,33 1.600,00"
           },
           {
             "max_kg": 50,
             "price_rsd": 2398.8,
-            "quote": "30,01- 50 1.999,00 2.398,80"
+            "quote": "30,01 - 50 1.999,00 2.398,80"
           }
         ],
         "over_max": {
           "from_kg": 50,
           "to_kg": null,
           "per_kg_rsd": 54,
-          "quote": "Za sve pošiljke mase preko 50 kg, svaki naredni kilogram se nap/aćuje • dodatnih 45 dinara bez PDV-a, odnosno 54 dinara sa PDV-om."
+          "quote": "Za sve pošiljke mase preko 50 kg, svaki naredni kilogram se naplaćuje dodatnih 45 dinara bez PDV-a, odnosno 54 dinara sa PDV-om."
         },
         "max_kg": null,
         "source": "dexpress_ups"
@@ -484,32 +484,32 @@ export const CARRIERS = Object.freeze([
           {
             "max_kg": 0.5,
             "price_rsd": 450,
-            "quote": "до 0,5 375,00 450,00"
+            "quote": "do 0,5 375,00 450,00"
           },
           {
             "max_kg": 1,
             "price_rsd": 500,
-            "quote": "0,51- 1 416,67 500,00"
+            "quote": "0,51 - 1 416,67 500,00"
           },
           {
             "max_kg": 2,
             "price_rsd": 600,
-            "quote": "1,01- 2 500,00 600,00"
+            "quote": "1,01 - 2 500,00 600,00"
           },
           {
             "max_kg": 5,
             "price_rsd": 924,
-            "quote": "2,01- 5 • 770,00 924,00"
+            "quote": "2,01 - 5 770,00 924,00"
           },
           {
             "max_kg": 10,
             "price_rsd": 1020,
-            "quote": "5,01- 10 850,00 1.020,00"
+            "quote": "5,01 - 10 850,00 1.020,00"
           },
           {
             "max_kg": 20,
             "price_rsd": 1386,
-            "quote": "10,01- 20 • 1.155,00 1.386,00"
+            "quote": "10,01 - 20 1.155,00 1.386,00"
           }
         ],
         "over_max": null,
@@ -526,7 +526,7 @@ export const CARRIERS = Object.freeze([
     "volumetric": {
       "divisor": 4000,
       "applies_from_kg": null,
-      "quote": "volurnetrijska masa (kg) =(dužina х širina x visina u cm) /4000.",
+      "quote": "volumetrijska masa (kg) = (dužina × širina × visina u cm) / 4000.",
       "source": "dexpress_ups"
     },
     "surcharges": [
@@ -536,7 +536,7 @@ export const CARRIERS = Object.freeze([
         "rule": "Postage +50% for parcels heavier than 32 kg, with one dimension over 1.2 m, or not packed in cardboard and needing special handling.",
         "amount_rsd": null,
         "percent": 50,
-        "quote": "(paketi teži od 32kg, paketi čija jedna od dimenzija prelazi 1,2т, paketi koji nisu zapakovani u kartonsku ambalažu i koji zahtevaju posebnu manipulaciju) se uvećava za 50%",
+        "quote": "(paketi teži od 32kg, paketi čija jedna od dimenzija prelazi 1,2m, paketi koji nisu zapakovani u kartonsku ambalažu i koji zahtevaju posebnu manipulaciju) se uvećava za 50%",
         "source": "dexpress_ups"
       },
       {
@@ -768,7 +768,7 @@ export const CARRIERS = Object.freeze([
       "prices_include_vat": true,
       "note": "Price list shows net, 20% VAT and VAT-inclusive prices; values stored are VAT-inclusive. The 0.2% COD fee is not marked as with or without VAT.",
       "source": "aks_ups",
-      "quote": "Standardnii cenovnik Cena и Masa u kg. PDV 20% Cena sa PDV-om dinarima Do 0.5 kg"
+      "quote": "Standardni cenovnik Cena u Masa u kg. PDV 20% Cena sa PDV-om dinarima Do 0.5 kg"
     },
     "services": [
       {
@@ -789,7 +789,7 @@ export const CARRIERS = Object.freeze([
           {
             "max_kg": 2,
             "price_rsd": 600,
-            "quote": "preko 1 kg do 2 kg 500,00 100,00 600,00"
+            "quote": "preko 1kg do 2 kg 500,00 100,00 600,00"
           },
           {
             "max_kg": 5,
@@ -804,7 +804,7 @@ export const CARRIERS = Object.freeze([
           {
             "max_kg": 15,
             "price_rsd": 1350,
-            "quote": "preko 10kg до 15 kg 1.125,00 225,00 1.350,00"
+            "quote": "preko 10kg do 15 kg 1.125,00 225,00 1.350,00"
           },
           {
             "max_kg": 20,
@@ -814,7 +814,7 @@ export const CARRIERS = Object.freeze([
           {
             "max_kg": 30,
             "price_rsd": 1650,
-            "quote": "preko 20kg do 30 kg 1.375,00 • 275,00 1.650,00"
+            "quote": "preko 20kg do 30 kg 1.375,00 275,00 1.650,00"
           },
           {
             "max_kg": 50,
@@ -838,8 +838,8 @@ export const CARRIERS = Object.freeze([
       "divisor": 6666,
       "applies_from_kg": 50,
       "note": "Applies to large-volume shipments: over 50 kg mass or over 0.5 m3 volume.",
-      "quote": "* Za pošiljke velikih zapremina (preko 50 kg mase, odnosno 0,5тз zapremine), primenjuje se takozvani volumenski obračun mase",
-      "quote_divisor": "visine, dužine i širine pošiljke u cm podeli sa brojem 6666.",
+      "quote": "* Za pošiljke velikih zapremina (preko 50 kg mase, odnosno 0,5m³ zapremine), primenjuje se takozvani volumenski obračun mase",
+      "divisor_quote": "visine, dužine i širine pošiljke u cm podeli sa brojem 6666.",
       "source": "aks_ups"
     },
     "surcharges": [
@@ -849,7 +849,7 @@ export const CARRIERS = Object.freeze([
         "rule": "+1,000 RSD incl. VAT on top of the weight price; max any side 3 m or length+girth 4 m.",
         "amount_rsd": 1000,
         "percent": null,
-        "quote": "Na cenu iz standardnog cenovnika utvrdjenu po masi pošiljke dodaje se dopunska poštarina od 1.000,00 RSD sa PDV от",
+        "quote": "Na cenu iz standardnog cenovnika utvrdjenu po masi pošiljke dodaje se dopunska poštarina od 1.000,00 RSD sa PDV-om",
         "source": "aks_ups"
       },
       {
@@ -858,7 +858,7 @@ export const CARRIERS = Object.freeze([
         "rule": "+700 RSD incl. VAT.",
         "amount_rsd": 700,
         "percent": null,
-        "quote": "Postupanje sa izdvojenom (1omljivom) pošiljkom, парlаćије se 700,00 RSD sa PDV-om;",
+        "quote": "Postupanje sa izdvojenom (lomljivom) pošiljkom, naplaćuje se 700,00 RSD sa PDV-om;",
         "source": "aks_ups"
       },
       {
@@ -867,7 +867,7 @@ export const CARRIERS = Object.freeze([
         "rule": "If total postage / number of pieces < 216 RSD, charge pieces x 216 RSD incl. VAT.",
         "amount_rsd": 216,
         "percent": null,
-        "quote": "Zaštitna cena po jednom koietu u zbirnoj pošiljci iznosi 216,00 RSD sa PDV-m.",
+        "quote": "Zaštitna cena po jednom koletu u zbirnoj pošiljci iznosi 216,00 RSD sa PDV-m.",
         "source": "aks_ups"
       },
       {
@@ -876,7 +876,7 @@ export const CARRIERS = Object.freeze([
         "rule": "1.5% of declared value, minimum 202 RSD incl. VAT.",
         "amount_rsd": 202,
         "percent": 1.5,
-        "quote": "*Za vrednosne pošiljke па cenu usluge, dodaje se 1 ,5% od naznačene vrednosti, a minimalno 202,00 RSD sa PDV-om;",
+        "quote": "*Za vrednosne pošiljke na cenu usluge, dodaje se 1,5% od naznačene vrednosti, a minimalno 202,00 RSD sa PDV-om;",
         "source": "aks_ups"
       }
     ],
@@ -893,7 +893,7 @@ export const CARRIERS = Object.freeze([
         "percent": 1.5,
         "min_rsd": 202,
         "applies_to": "collection of the COD amount and payment to the client's current account",
-        "quote": "*Za otkupne pošiljke za koje se vrši naplata otkupnih iznosa i uplata na tekući гаčип Korisnika usluga, naplaćuje se 1,5% od otkupnog iznosa, a minimalno 202,00 RSD sa"
+        "quote": "*Za otkupne pošiljke za koje se vrši naplata otkupnih iznosa i uplata na tekući račun Korisnika usluga, naplaćuje se 1,5% od otkupnog iznosa, a minimalno 202,00 RSD sa"
       },
       "max_cod_rsd": null,
       "notes_en": "Two separate lines: 0.2% of the COD amount added to the service price, and 1.5% (min 202 RSD incl. VAT) for collecting the COD amount and paying it into the client's current account. The list does not say whether both apply to the same shipment or who pays.",
@@ -923,7 +923,7 @@ export const CARRIERS = Object.freeze([
       "prices_include_vat": true,
       "note": "Price list shows net, VAT and VAT-inclusive prices; values stored are VAT-inclusive. COD/insurance fees are stated 'sa PDV'.",
       "source": "bex_ups",
-      "quote": "Cena bez PDV (RSD) PDV (R5D) Cena sa PDV (R5D) 412,50 82,50 495,00"
+      "quote": "Cena bez PDV (RSD) PDV (RSD) Cena sa PDV (RSD) 412,50 82,50 495,00"
     },
     "services": [
       {
@@ -953,12 +953,12 @@ export const CARRIERS = Object.freeze([
           {
             "max_kg": 5,
             "price_rsd": 808,
-            "quote": "Preko 2 до 5 673,33 134,67 808,00"
+            "quote": "Preko 2 do 5 673,33 134,67 808,00"
           },
           {
             "max_kg": 10,
             "price_rsd": 1067,
-            "quote": "Preko 5 до 10 889,17 177,83 1.067,00"
+            "quote": "Preko 5 do 10 889,17 177,83 1.067,00"
           },
           {
             "max_kg": 15,
@@ -973,7 +973,7 @@ export const CARRIERS = Object.freeze([
           {
             "max_kg": 30,
             "price_rsd": 1755,
-            "quote": "Preko 20 до 30 1.462,50 292,50 1.755,00"
+            "quote": "Preko 20 do 30 1.462,50 292,50 1.755,00"
           },
           {
             "max_kg": 50,
@@ -987,7 +987,7 @@ export const CARRIERS = Object.freeze([
           "from_kg": 50,
           "to_kg": null,
           "per_kg_rsd": 47,
-          "quote": "* Preko 50 kg primenJuje se cena dodatnih 47,00 R5D sa PDV-om za svaki naredni kilogram."
+          "quote": "* Preko 50 kg primenjuje se cena dodatnih 47,00 RSD sa PDV-om za svaki naredni kilogram."
         },
         "max_kg": null,
         "source": "bex_ups"
@@ -997,8 +997,8 @@ export const CARRIERS = Object.freeze([
       "divisor": 5000,
       "applies_from_kg": 2,
       "note": "Applies to shipments over 2 kg (chargeable weight = greater of measured and volumetric).",
-      "quote": "* Za sve pošiljke preko 2 kg prilikom обгаčцла сепа koristfće se veća oбračunska vrednost u odnosu na izmerenu masu i volumetrijsku vrednost.",
-      "quote_divisor": "volumetrijsku masu izračunava ро formuli: (dužina и ст x visina u cm x širina и ст) /5000",
+      "quote": "* Za sve pošiljke preko 2 kg prilikom obračuna cena koristiće se veća obračunska vrednost u odnosu na izmerenu masu i volumetrijsku vrednost.",
+      "divisor_quote": "volumetrijsku masu izračunava po formuli: (dužina u cm × visina u cm × širina u cm) / 5000",
       "source": "bex_ups"
     },
     "surcharges": [
@@ -1019,7 +1019,7 @@ export const CARRIERS = Object.freeze([
         "rule": "+66 RSD incl. VAT for pickup in the same listed Belgrade municipalities.",
         "amount_rsd": 66,
         "percent": null,
-        "quote": "Preuzimanje za područja opština u Beogradu I(oja 31 55,00 11,00 66,00",
+        "quote": "Preuzimanje za područja opština u Beogradu koja 31 55,00 11,00 66,00",
         "source": "bex_ups"
       },
       {
@@ -1028,7 +1028,7 @@ export const CARRIERS = Object.freeze([
         "rule": "+132 RSD incl. VAT (list of villages on p.4).",
         "amount_rsd": 132,
         "percent": null,
-        "quote": "Dostava za.ruralna područja koja su navedena u 34 , 110,00 22,00 132,00",
+        "quote": "Dostava za ruralna područja koja su navedena u 34 110,00 22,00 132,00",
         "source": "bex_ups"
       },
       {
@@ -1046,7 +1046,7 @@ export const CARRIERS = Object.freeze([
         "rule": "1% of shipment value, minimum 200 RSD incl. VAT, for COD shipments above 20,000 RSD (document does not say whether mandatory).",
         "amount_rsd": 200,
         "percent": 1,
-        "quote": "Osiguranje otkupnih pošiljaka > 20.000,00 R5D 1% od vrednosti pošiljke, minimalno 200,00 RSD",
+        "quote": "Osiguranje otkupnih pošiljaka > 20.000,00 RSD 1% od vrednosti pošiljke, minimalno 200,00 RSD",
         "source": "bex_ups"
       },
       {
@@ -1055,7 +1055,7 @@ export const CARRIERS = Object.freeze([
         "rule": "1% of declared value, minimum 100 RSD incl. VAT.",
         "amount_rsd": 100,
         "percent": 1,
-        "quote": "Osiguranje vrednosti sadržaja pošiljke: 1% od iznosa unete vrednosti, minimalno 100;00 RSD",
+        "quote": "Osiguranje vrednosti sadržaja pošiljke: 1% od iznosa unete vrednosti, minimalno 100,00 RSD",
         "source": "bex_ups"
       },
       {
@@ -1064,7 +1064,7 @@ export const CARRIERS = Object.freeze([
         "rule": "If total postage / number of pieces < 216 RSD, charge pieces x 216 RSD incl. VAT.",
         "amount_rsd": 216,
         "percent": null,
-        "quote": "Zaštitna сепа роједпот koletu u zbirnoj pošiljci iznosi 216,00 RSDsa PDV.",
+        "quote": "Zaštitna cena po jednom koletu u zbirnoj pošiljci iznosi 216,00 RSD sa PDV.",
         "source": "bex_ups"
       }
     ],
@@ -1074,7 +1074,7 @@ export const CARRIERS = Object.freeze([
         "type": "percent_with_min",
         "percent": 1.5,
         "min_rsd": 180,
-        "quote": "Uplata otkupnine na tekući račun korisnika 1,5 % od iznosa otkupnine, minimalno 180,00 R5D"
+        "quote": "Uplata otkupnine na tekući račun korisnika 1,5 % od iznosa otkupnine, minimalno 180,00 RSD"
       },
       "payout_fee": null,
       "max_cod_rsd": null,

@@ -8,6 +8,38 @@
       "doc_date": "2026-09-02",
       "doc_date_quote": "0 2 -09- 2026",
       "kind": "pdf-scan",
+      "layer_fixes": [
+        {
+          "layer": "до 0,5 000496 ezozee 420,00",
+          "print": "до 0,5 420,00",
+          "where": "p. 1 (a barcode sticker over the row; the layer reads its digits into the row)"
+        },
+        {
+          "layer": "aa сваки",
+          "print": "за сваки",
+          "where": "p. 1"
+        },
+        {
+          "layer": "„Данас за сутра-испорука на пакетомату\" могу",
+          "print": "„Данас за сутра-испорука на пакетомату” могу",
+          "where": "p. 2"
+        },
+        {
+          "layer": "„Данас за сутра\", „Данас за данас\", „Данас за одмах\", „Данас за сутра - испорука у пошти\" и„Данас",
+          "print": "„Данас за сутра”, „Данас за данас”, „Данас за одмах”, „Данас за сутра - испорука у пошти” и „Данас",
+          "where": "p. 2"
+        },
+        {
+          "layer": "60х50к50 ст)",
+          "print": "60x50x50 cm)",
+          "where": "p. 3"
+        },
+        {
+          "layer": "kg unu део",
+          "print": "kg или део",
+          "where": "p. 5"
+        }
+      ],
       "sha256": "f6700483dc19ee09ff5fdb0dbdff961758af96d5872c9211dd30af9e4a5cb2fc"
     },
     "posta_jp_ups3": {
@@ -19,6 +51,13 @@
       "doc_date_verified_visually": true,
       "doc_date_page": 1,
       "kind": "pdf-scan",
+      "layer_fixes": [
+        {
+          "layer": "ПостПет",
+          "print": "ПостНет",
+          "where": "p. 3"
+        }
+      ],
       "sha256": "00df02f42ca50801e2809c2da0b333bf7ffcbf3acb52a881653eef1a2453e64e"
     },
     "posta_ou": {
@@ -30,6 +69,133 @@
       "doc_date_verified_visually": true,
       "doc_date_page": 1,
       "kind": "pdf-scan",
+      "layer_fixes": [
+        {
+          "layer": "могућuости",
+          "print": "могућности",
+          "where": "p. 16"
+        },
+        {
+          "layer": "Пеуручена",
+          "print": "Неуручена",
+          "where": "p. 17"
+        },
+        {
+          "layer": "поштанскик",
+          "print": "поштанских",
+          "where": "p. 17"
+        },
+        {
+          "layer": "примапац",
+          "print": "прималац",
+          "where": "p. 10"
+        },
+        {
+          "layer": "еротсiсог",
+          "print": "еротског",
+          "where": "p. 10"
+        },
+        {
+          "layer": "новад,",
+          "print": "новац,",
+          "where": "p. 10"
+        },
+        {
+          "layer": "метале u вредне",
+          "print": "метале и вредне",
+          "where": "p. 10"
+        },
+        {
+          "layer": "б) живе животиње, осим",
+          "print": "6) живе животиње, осим",
+          "where": "p. 10"
+        },
+        {
+          "layer": "cao6paћajy",
+          "print": "саобраћају",
+          "where": "throughout"
+        },
+        {
+          "layer": "чиј и ј е",
+          "print": "чији је",
+          "where": "p. 10"
+        },
+        {
+          "layer": "кој у се",
+          "print": "коју се",
+          "where": "p. 10"
+        },
+        {
+          "layer": "слањеје",
+          "print": "слање је",
+          "where": "p. 10"
+        },
+        {
+          "layer": "сутра\", „Данас за сутра-испорука у пошти\" и„Данас за данас\", док за услуге „Данас за сутра- испорука на пакетомату\" и„Данас за одмах\"",
+          "print": "сутра”, „Данас за сутра-испорука у пошти” и „Данас за данас”, док за услуге „Данас за сутра-испорука на пакетомату” и „Данас за одмах”",
+          "where": "p. 20"
+        },
+        {
+          "layer": "„Данас за сутра\", „Данас за сутра- испорука у пошти\" и„Данас за данас\" примају",
+          "print": "„Данас за сутра”, „Данас за сутра-испорука у пошти” и „Данас за данас” примају",
+          "where": "p. 20"
+        },
+        {
+          "layer": "могуЬности",
+          "print": "могућности",
+          "where": "p. 20"
+        },
+        {
+          "layer": "60х50х50 ст изузев",
+          "print": "60x50x50 cm изузев",
+          "where": "p. 20"
+        },
+        {
+          "layer": "u обима",
+          "print": "и обима",
+          "where": "p. 20"
+        },
+        {
+          "layer": "300 ст,",
+          "print": "300 cm,",
+          "where": "p. 20"
+        },
+        {
+          "layer": "до. 150 ст.",
+          "print": "до 150 cm.",
+          "where": "p. 20"
+        },
+        {
+          "layer": "дана — за Пост",
+          "print": "дана – за Пост",
+          "where": "p. 26"
+        },
+        {
+          "layer": "из овин општих",
+          "print": "из ових општих",
+          "where": "p. 26"
+        },
+        {
+          "layer": "рока предвиђеног. за чување",
+          "print": "рока предвиђеног за чување",
+          "where": "p. 26"
+        },
+        {
+          "layer": "њиково",
+          "print": "њихово",
+          "where": "p. 27"
+        },
+        {
+          "layer": "већu",
+          "print": "већи",
+          "where": "p. 25"
+        },
+        {
+          "layer": "кадаје",
+          "print": "када је",
+          "where": "p. 27"
+        }
+      ],
       "sha256": "61b572c792cc67628b4904c60b5a570645e59a501844494217de0d936fe33200"
     },
     "posta_ou_upu": {
@@ -40,6 +206,88 @@
       "doc_date_quote": null,
       "note": "Governs the universal service, which includes parcels up to 10 kg such as the ordinary COD parcel (otkupni paket); the date on the scanned first page is not legible in the text layer.",
       "kind": "pdf-scan",
+      "layer_fixes": [
+        {
+          "layer": "највеffа",
+          "print": "највећа",
+          "where": "p. 19"
+        },
+        {
+          "layer": "cao6paћajy",
+          "print": "саобраћају",
+          "where": "throughout"
+        },
+        {
+          "layer": "cao6paћaja",
+          "print": "саобраћаја",
+          "where": "throughout"
+        },
+        {
+          "layer": "пријемује",
+          "print": "пријему је",
+          "where": "p. 19"
+        },
+        {
+          "layer": "ц унутрашњем",
+          "print": "У унутрашњем",
+          "where": "p. 19"
+        },
+        {
+          "layer": "3000 шт,",
+          "print": "3000 mm,",
+          "where": "p. 19"
+        },
+        {
+          "layer": "1500 тт,",
+          "print": "1500 mm,",
+          "where": "p. 19"
+        },
+        {
+          "layer": "враТiене",
+          "print": "враћене",
+          "where": "p. 28"
+        },
+        {
+          "layer": "наплаћуј е",
+          "print": "наплаћује",
+          "where": "p. 28"
+        },
+        {
+          "layer": "б) живе животиње;",
+          "print": "6) живе животиње;",
+          "where": "p. 35"
+        },
+        {
+          "layer": "слањеје",
+          "print": "слање је",
+          "where": "p. 35"
+        },
+        {
+          "layer": "зактев",
+          "print": "захтев",
+          "where": "p. 40"
+        },
+        {
+          "layer": "пуномоћuику",
+          "print": "пуномоћнику",
+          "where": "p. 40"
+        },
+        {
+          "layer": "којаје",
+          "print": "која је",
+          "where": "p. 42"
+        },
+        {
+          "layer": "следећuм",
+          "print": "следећим",
+          "where": "p. 42"
+        },
+        {
+          "layer": "рачунајуriи",
+          "print": "рачунајући",
+          "where": "p. 47"
+        }
+      ],
       "sha256": "fcf4068327d18f91010b6dcc5fe5aae904a95637e730b1d079891d63a8ea5b97"
     },
     "posta_payment": {
@@ -59,6 +307,63 @@
       "doc_date": "2026-08-11",
       "doc_date_quote": "U Beogradu, 11.08.2026.",
       "kind": "pdf-scan",
+      "layer_fixes": [
+        {
+          "layer": "до",
+          "print": "do",
+          "where": "throughout (Cyrillic д and о)"
+        },
+        {
+          "layer": "0,51- 1",
+          "print": "0,51 - 1",
+          "where": "p. 1"
+        },
+        {
+          "layer": "1,01- 2",
+          "print": "1,01 - 2",
+          "where": "p. 1"
+        },
+        {
+          "layer": "2,01- 5 •",
+          "print": "2,01 - 5",
+          "where": "p. 1"
+        },
+        {
+          "layer": "5,01- 10",
+          "print": "5,01 - 10",
+          "where": "p. 1"
+        },
+        {
+          "layer": "10,01- 20 •",
+          "print": "10,01 - 20",
+          "where": "p. 1"
+        },
+        {
+          "layer": "20,01- 30",
+          "print": "20,01 - 30",
+          "where": "p. 1"
+        },
+        {
+          "layer": "30,01- 50",
+          "print": "30,01 - 50",
+          "where": "p. 1"
+        },
+        {
+          "layer": "nap/aćuje •",
+          "print": "naplaćuje",
+          "where": "p. 1"
+        },
+        {
+          "layer": "volurnetrijska masa (kg) =(dužina х širina x visina u cm) /4000.",
+          "print": "volumetrijska masa (kg) = (dužina × širina × visina u cm) / 4000.",
+          "where": "p. 2"
+        },
+        {
+          "layer": "1,2т,",
+          "print": "1,2m,",
+          "where": "p. 2"
+        }
+      ],
       "sha256": "ebabed3e8b7bef4ab146782254b787f0334a3cf60a65e68f8321a59f7c6acfda"
     },
     "dexpress_locker_faq": {
@@ -106,6 +411,73 @@
       "doc_date": "2026-06-29",
       "doc_date_quote": "2 9 -06- 2026",
       "kind": "pdf-scan",
+      "layer_fixes": [
+        {
+          "layer": "Standardnii",
+          "print": "Standardni",
+          "where": "p. 1"
+        },
+        {
+          "layer": "Cena и Masa",
+          "print": "Cena u Masa",
+          "where": "p. 1 (Cyrillic и; the layer reads the header cells 'Cena u dinarima' and 'Masa u kg.' interleaved)"
+        },
+        {
+          "layer": "preko 1 kg do 2 kg",
+          "print": "preko 1kg do 2 kg",
+          "where": "p. 1"
+        },
+        {
+          "layer": "до",
+          "print": "do",
+          "where": "throughout (Cyrillic д and о)"
+        },
+        {
+          "layer": "1.375,00 • 275,00",
+          "print": "1.375,00 275,00",
+          "where": "p. 1"
+        },
+        {
+          "layer": "koietu",
+          "print": "koletu",
+          "where": "p. 1"
+        },
+        {
+          "layer": "(1omljivom)",
+          "print": "(lomljivom)",
+          "where": "p. 2"
+        },
+        {
+          "layer": "парlаćије",
+          "print": "naplaćuje",
+          "where": "p. 2"
+        },
+        {
+          "layer": "па",
+          "print": "na",
+          "where": "throughout (Cyrillic п and а)"
+        },
+        {
+          "layer": "1 ,5%",
+          "print": "1,5%",
+          "where": "p. 2"
+        },
+        {
+          "layer": "гаčип",
+          "print": "račun",
+          "where": "p. 2"
+        },
+        {
+          "layer": "0,5тз",
+          "print": "0,5m³",
+          "where": "p. 3"
+        },
+        {
+          "layer": "PDV от",
+          "print": "PDV-om",
+          "where": "p. 3"
+        }
+      ],
       "sha256": "593417e76b16ab3c0a4d9ae8d0dece99b612e041e509e51e55ecb7d84e14bd94"
     },
     "bex_ups": {
@@ -118,6 +490,68 @@
       "doc_date_page": 1,
       "doc_date_note": "Day taken from the RATEL receipt stamp on p.1 (read visually, OCR garbled); text only states the month.",
       "kind": "pdf-scan",
+      "layer_fixes": [
+        {
+          "layer": "R5D",
+          "print": "RSD",
+          "where": "throughout"
+        },
+        {
+          "layer": "до",
+          "print": "do",
+          "where": "throughout (Cyrillic д and о)"
+        },
+        {
+          "layer": "primenJuje",
+          "print": "primenjuje",
+          "where": "p. 1"
+        },
+        {
+          "layer": "обгаčцла сепа koristfće",
+          "print": "obračuna cena koristiće",
+          "where": "p. 1"
+        },
+        {
+          "layer": "oбračunska",
+          "print": "obračunska",
+          "where": "p. 1"
+        },
+        {
+          "layer": "ро formuli: (dužina и ст x visina u cm x širina и ст) /5000",
+          "print": "po formuli: (dužina u cm × visina u cm × širina u cm) / 5000",
+          "where": "p. 1"
+        },
+        {
+          "layer": "сепа роједпот",
+          "print": "cena po jednom",
+          "where": "p. 1"
+        },
+        {
+          "layer": "RSDsa",
+          "print": "RSD sa",
+          "where": "p. 1"
+        },
+        {
+          "layer": "I(oja",
+          "print": "koja",
+          "where": "p. 3"
+        },
+        {
+          "layer": "za.ruralna",
+          "print": "za ruralna",
+          "where": "p. 3"
+        },
+        {
+          "layer": "u 34 , 110,00",
+          "print": "u 34 110,00",
+          "where": "p. 3"
+        },
+        {
+          "layer": "100;00",
+          "print": "100,00",
+          "where": "p. 3"
+        }
+      ],
       "sha256": "01630c7ba4f7c25fb6a2a5f5621fd3c8e5da34929691115116c715dab67ad6b3"
     }
   },
@@ -140,40 +574,40 @@
           "bands": [
             {
               "max_kg": 0.5,
-              "price_rsd": 420.0,
-              "quote": "до 0,5 000496 ezozee 420,00"
+              "price_rsd": 420,
+              "quote": "до 0,5 420,00"
             },
             {
               "max_kg": 1,
-              "price_rsd": 450.0,
+              "price_rsd": 450,
               "quote": "преко 0,5 до 1 450,00"
             },
             {
               "max_kg": 2,
-              "price_rsd": 500.0,
+              "price_rsd": 500,
               "quote": "преко 1 до 2 500,00"
             },
             {
               "max_kg": 5,
-              "price_rsd": 600.0,
+              "price_rsd": 600,
               "quote": "преко 2 до 5 600,00"
             },
             {
               "max_kg": 10,
-              "price_rsd": 800.0,
+              "price_rsd": 800,
               "quote": "преко 5 до 10 800,00"
             },
             {
               "max_kg": 20,
-              "price_rsd": 1100.0,
+              "price_rsd": 1100,
               "quote": "преко 10 до 20 1.100,00"
             }
           ],
           "over_max": {
             "from_kg": 20,
             "to_kg": 50,
-            "per_kg_rsd": 60.0,
-            "quote": "1.100,00 За пошиљке преко 20 kg до 50 kg aa сваки килограм или део 60,00 килограма (уколико постоје техничке могућности)"
+            "per_kg_rsd": 60,
+            "quote": "1.100,00 За пошиљке преко 20 kg до 50 kg за сваки килограм или део 60,00 килограма (уколико постоје техничке могућности)"
           },
           "max_kg": 50,
           "max_kg_quote": "при чему максимална маса пошиљке не може бити већа од 50 kg",
@@ -188,39 +622,39 @@
           "bands": [
             {
               "max_kg": 0.5,
-              "price_rsd": 300.0,
+              "price_rsd": 300,
               "quote": "до 0,5 300,00"
             },
             {
               "max_kg": 1,
-              "price_rsd": 350.0,
+              "price_rsd": 350,
               "quote": "преко 0,5 до 1 350,00"
             },
             {
               "max_kg": 2,
-              "price_rsd": 400.0,
+              "price_rsd": 400,
               "quote": "преко 1 до 2 400,00"
             },
             {
               "max_kg": 5,
-              "price_rsd": 500.0,
+              "price_rsd": 500,
               "quote": "преко 2 до 5 500,00"
             },
             {
               "max_kg": 10,
-              "price_rsd": 640.0,
+              "price_rsd": 640,
               "quote": "преко 5 до 10 640,00"
             },
             {
               "max_kg": 20,
-              "price_rsd": 900.0,
+              "price_rsd": 900,
               "quote": "преко 10 до 20 900,00"
             }
           ],
           "over_max": {
             "from_kg": 20,
             "to_kg": 50,
-            "per_kg_rsd": 60.0,
+            "per_kg_rsd": 60,
             "quote": "преко 10 до 20 900,00 За пошиљке преко 20 kg до 50 kg за сваки килограм или део 60,00 килограма"
           },
           "max_kg": 50,
@@ -237,38 +671,38 @@
           "bands": [
             {
               "max_kg": 0.5,
-              "price_rsd": 300.0,
+              "price_rsd": 300,
               "quote": "до 0,5 300,00"
             },
             {
               "max_kg": 1,
-              "price_rsd": 350.0,
+              "price_rsd": 350,
               "quote": "преко 0,5 до 1 350,00"
             },
             {
               "max_kg": 2,
-              "price_rsd": 400.0,
+              "price_rsd": 400,
               "quote": "преко 1 до 2 400,00"
             },
             {
               "max_kg": 5,
-              "price_rsd": 500.0,
+              "price_rsd": 500,
               "quote": "преко 2 до 5 500,00"
             },
             {
               "max_kg": 10,
-              "price_rsd": 640.0,
+              "price_rsd": 640,
               "quote": "преко 5 до 10 640,00"
             },
             {
               "max_kg": 20,
-              "price_rsd": 900.0,
+              "price_rsd": 900,
               "quote": "преко 10 до 20 900,00"
             }
           ],
           "over_max": null,
           "max_kg": 15,
-          "max_kg_quote": "„Данас за сутра-испорука на пакетомату\" могу бити максимално до 15 килограма",
+          "max_kg_quote": "„Данас за сутра-испорука на пакетомату” могу бити максимално до 15 килограма",
           "max_kg_source": "posta_pe_ups3",
           "notes_en": "Same price table as post-office delivery (one table covers both). Max 15 kg, so the 10-20 kg band applies only up to 15 kg. Hand-in at a post office counter only.",
           "source": "posta_pe_ups3"
@@ -280,28 +714,28 @@
           "bands": [
             {
               "max_kg": 2,
-              "price_rsd": 452.0,
+              "price_rsd": 452,
               "quote": "до 2 kg 452,00"
             },
             {
               "max_kg": 5,
-              "price_rsd": 502.0,
+              "price_rsd": 502,
               "quote": "преко 2 до 5 kg 502,00"
             },
             {
               "max_kg": 10,
-              "price_rsd": 579.0,
+              "price_rsd": 579,
               "quote": "преко 5 до 10 kg 579,00"
             },
             {
               "max_kg": 15,
-              "price_rsd": 782.0,
+              "price_rsd": 782,
               "quote": "преко 10 до 15 kg 782,00",
               "source": "posta_pe_ups3"
             },
             {
               "max_kg": 20,
-              "price_rsd": 882.0,
+              "price_rsd": 882,
               "quote": "преко 15 до 20 kg 882,00",
               "source": "posta_pe_ups3"
             }
@@ -309,8 +743,8 @@
           "over_max": {
             "from_kg": 20,
             "to_kg": 31.5,
-            "per_kg_rsd": 40.0,
-            "quote": "882,00 преко 20 до 31,5 kg за сваки kg unu део од 40,00 kg (пријем у одређеним поштама)",
+            "per_kg_rsd": 40,
+            "quote": "882,00 преко 20 до 31,5 kg за сваки kg или део од 40,00 kg (пријем у одређеним поштама)",
             "source": "posta_pe_ups3"
           },
           "max_kg": 31.5,
@@ -323,7 +757,7 @@
             "tiers": [
               {
                 "up_to_rsd": 6500,
-                "fixed_rsd": 65.0
+                "fixed_rsd": 65
               },
               {
                 "above_rsd": 6500,
@@ -336,7 +770,7 @@
           "cod_limit_quote": "Откупни износ не може бити већи од означене вредности пакета, осим у случају када укључује износ поштарине.",
           "source": "posta_jp_ups3",
           "cod_limit_source": "posta_ou_upu",
-          "cod_limit_over_10kg_quote": "Откупни износ не може бити већu од означене вредности пакета, осим у случају када укључује износ поштарине.",
+          "cod_limit_over_10kg_quote": "Откупни износ не може бити већи од означене вредности пакета, осим у случају када укључује износ поштарине.",
           "cod_limit_over_10kg_source": "posta_ou"
         }
       ],
@@ -346,16 +780,16 @@
           "id": "non_standard_dimensions",
           "label_en": "Non-standard dimensions (over 60x50x50 cm)",
           "rule": "+300 RSD when any dimension exceeds 60x50x50 cm; applies to Danas za sutra, Danas za danas, Danas za odmah and Danas za sutra-isporuka u pošti (not listed for parcel locker). Max sum of length and girth 300 cm, longest side 150 cm.",
-          "amount_rsd": 300.0,
+          "amount_rsd": 300,
           "percent": null,
-          "quote": "Уручење пошиљака нестандардних димензија** 300,00 (преко димензија 60х50к50 ст)",
+          "quote": "Уручење пошиљака нестандардних димензија** 300,00 (преко димензија 60x50x50 cm)",
           "source": "posta_pe_ups3"
         },
         {
           "id": "declared_value",
           "label_en": "Declared value (insurance)",
           "rule": "1% of declared value, minimum 65 RSD, added to the weight price.",
-          "amount_rsd": 65.0,
+          "amount_rsd": 65,
           "percent": 1,
           "quote": "За вредност означену на пошиљци* 1% од износа, а минимално 65,00",
           "source": "posta_pe_ups3"
@@ -365,7 +799,7 @@
         "available": true,
         "fee": {
           "type": "fixed",
-          "fixed_rsd": 67.0,
+          "fixed_rsd": 67,
           "quote": "Откупна Пост-експрес пошиљка* 67,00"
         },
         "payout_fee": {
@@ -373,7 +807,7 @@
           "tiers": [
             {
               "up_to_rsd": 5000,
-              "fixed_rsd": 50.0,
+              "fixed_rsd": 50,
               "quote": "готовинске уплате откупног износа које су саставни део услуге Откупна пошиљка (изузев уплата по уговору) За износ уплате до 5.000,00 динара 50,00 динара"
             },
             {
@@ -383,7 +817,7 @@
             }
           ],
           "payer": "recipient (unless otherwise agreed in a contract with the sender)",
-          "payer_quote": "Поштарину за уплату откупног износа у корист пошиљаоца плаћа прималац приликом уручења откупне пошиљке, осим кадаје уговором са пошиљаоцем другачије уређено.",
+          "payer_quote": "Поштарину за уплату откупног износа у корист пошиљаоца плаћа прималац приликом уручења откупне пошиљке, осим када је уговором са пошиљаоцем другачије уређено.",
           "payer_source": "posta_ou",
           "applies_to": "COD amount transferred to the sender's bank account by payment order (nalog za uplatu), except contract payments",
           "source": "posta_payment",
@@ -393,16 +827,16 @@
             "tiers": [
               {
                 "up_to_rsd": 1000,
-                "fixed_rsd": 25.0
+                "fixed_rsd": 25
               },
               {
                 "above_rsd": 1000,
                 "percent": 2.5
               }
             ],
-            "note_en": "OCR renders ПостНет as ПостПет. The same section lists a separate 'Пренос ПостНет упутнице' line (60 RSD counter / 180 RSD home payout) whose relation to COD payout is not explained.",
+            "note_en": "The same section lists a separate 'Пренос ПостНет упутнице' line (60 RSD counter / 180 RSD home payout) whose relation to COD payout is not explained.",
             "source": "posta_jp_ups3",
-            "quote": "ПостПет упутница са исплатом на шалтеру Скале вредности: за износ уплате до 1.000,00 динара 25,00 за износ уплате преко 1.000,00 динара 2,5 % од износа уплате"
+            "quote": "ПостНет упутница са исплатом на шалтеру Скале вредности: за износ уплате до 1.000,00 динара 25,00 за износ уплате преко 1.000,00 динара 2,5 % од износа уплате"
           }
         },
         "max_cod_rsd": null,
@@ -419,8 +853,8 @@
         "box_sizes_cm": null,
         "payment_methods_en": null,
         "quotes": [
-          "„Данас за сутра-испорука на пакетомату\" могу бити максимално до 15 килограма",
-          "*Додаје се на основу цену по маси за услуге: „Данас за сутра\", „Данас за данас\", „Данас за одмах\", „Данас за сутра - испорука у пошти\" и„Данас за сутра - испорука на пакетомату\"."
+          "„Данас за сутра-испорука на пакетомату” могу бити максимално до 15 килограма",
+          "*Додаје се на основу цену по маси за услуге: „Данас за сутра”, „Данас за данас”, „Данас за одмах”, „Данас за сутра - испорука у пошти” и „Данас за сутра - испорука на пакетомату\"."
         ],
         "notes_en": "COD allowed is inferred from the price list footnote: the COD fee is added to the weight price of the parcel-locker service. Box sizes and how the recipient pays at the locker are not published in these documents.",
         "source": "posta_pe_ups3"
@@ -441,7 +875,7 @@
         "prices_include_vat": true,
         "note": "Price list shows both net and VAT-inclusive (20%) prices; values stored here are the VAT-inclusive column.",
         "source": "dexpress_ups",
-        "quote": "Cena bez PDV-a [ din ] Cena sa PDV-om [ din ] до 0,5 375,00 450,00"
+        "quote": "Cena bez PDV-a [ din ] Cena sa PDV-om [ din ] do 0,5 375,00 450,00"
       },
       "services": [
         {
@@ -451,50 +885,50 @@
           "bands": [
             {
               "max_kg": 0.5,
-              "price_rsd": 450.0,
-              "quote": "до 0,5 375,00 450,00"
+              "price_rsd": 450,
+              "quote": "do 0,5 375,00 450,00"
             },
             {
               "max_kg": 1,
-              "price_rsd": 500.0,
-              "quote": "0,51- 1 416,67 500,00"
+              "price_rsd": 500,
+              "quote": "0,51 - 1 416,67 500,00"
             },
             {
               "max_kg": 2,
-              "price_rsd": 600.0,
-              "quote": "1,01- 2 500,00 600,00"
+              "price_rsd": 600,
+              "quote": "1,01 - 2 500,00 600,00"
             },
             {
               "max_kg": 5,
-              "price_rsd": 924.0,
-              "quote": "2,01- 5 • 770,00 924,00"
+              "price_rsd": 924,
+              "quote": "2,01 - 5 770,00 924,00"
             },
             {
               "max_kg": 10,
-              "price_rsd": 1020.0,
-              "quote": "5,01- 10 850,00 1.020,00"
+              "price_rsd": 1020,
+              "quote": "5,01 - 10 850,00 1.020,00"
             },
             {
               "max_kg": 20,
-              "price_rsd": 1386.0,
-              "quote": "10,01- 20 • 1.155,00 1.386,00"
+              "price_rsd": 1386,
+              "quote": "10,01 - 20 1.155,00 1.386,00"
             },
             {
               "max_kg": 30,
-              "price_rsd": 1600.0,
-              "quote": "20,01- 30 1.333,33 1.600,00"
+              "price_rsd": 1600,
+              "quote": "20,01 - 30 1.333,33 1.600,00"
             },
             {
               "max_kg": 50,
               "price_rsd": 2398.8,
-              "quote": "30,01- 50 1.999,00 2.398,80"
+              "quote": "30,01 - 50 1.999,00 2.398,80"
             }
           ],
           "over_max": {
             "from_kg": 50,
             "to_kg": null,
-            "per_kg_rsd": 54.0,
-            "quote": "Za sve pošiljke mase preko 50 kg, svaki naredni kilogram se nap/aćuje • dodatnih 45 dinara bez PDV-a, odnosno 54 dinara sa PDV-om."
+            "per_kg_rsd": 54,
+            "quote": "Za sve pošiljke mase preko 50 kg, svaki naredni kilogram se naplaćuje dodatnih 45 dinara bez PDV-a, odnosno 54 dinara sa PDV-om."
           },
           "max_kg": null,
           "source": "dexpress_ups"
@@ -506,33 +940,33 @@
           "bands": [
             {
               "max_kg": 0.5,
-              "price_rsd": 450.0,
-              "quote": "до 0,5 375,00 450,00"
+              "price_rsd": 450,
+              "quote": "do 0,5 375,00 450,00"
             },
             {
               "max_kg": 1,
-              "price_rsd": 500.0,
-              "quote": "0,51- 1 416,67 500,00"
+              "price_rsd": 500,
+              "quote": "0,51 - 1 416,67 500,00"
             },
             {
               "max_kg": 2,
-              "price_rsd": 600.0,
-              "quote": "1,01- 2 500,00 600,00"
+              "price_rsd": 600,
+              "quote": "1,01 - 2 500,00 600,00"
             },
             {
               "max_kg": 5,
-              "price_rsd": 924.0,
-              "quote": "2,01- 5 • 770,00 924,00"
+              "price_rsd": 924,
+              "quote": "2,01 - 5 770,00 924,00"
             },
             {
               "max_kg": 10,
-              "price_rsd": 1020.0,
-              "quote": "5,01- 10 850,00 1.020,00"
+              "price_rsd": 1020,
+              "quote": "5,01 - 10 850,00 1.020,00"
             },
             {
               "max_kg": 20,
-              "price_rsd": 1386.0,
-              "quote": "10,01- 20 • 1.155,00 1.386,00"
+              "price_rsd": 1386,
+              "quote": "10,01 - 20 1.155,00 1.386,00"
             }
           ],
           "over_max": null,
@@ -549,7 +983,7 @@
       "volumetric": {
         "divisor": 4000,
         "applies_from_kg": null,
-        "quote": "volurnetrijska masa (kg) =(dužina х širina x visina u cm) /4000.",
+        "quote": "volumetrijska masa (kg) = (dužina × širina × visina u cm) / 4000.",
         "source": "dexpress_ups"
       },
       "surcharges": [
@@ -559,14 +993,14 @@
           "rule": "Postage +50% for parcels heavier than 32 kg, with one dimension over 1.2 m, or not packed in cardboard and needing special handling.",
           "amount_rsd": null,
           "percent": 50,
-          "quote": "(paketi teži od 32kg, paketi čija jedna od dimenzija prelazi 1,2т, paketi koji nisu zapakovani u kartonsku ambalažu i koji zahtevaju posebnu manipulaciju) se uvećava za 50%",
+          "quote": "(paketi teži od 32kg, paketi čija jedna od dimenzija prelazi 1,2m, paketi koji nisu zapakovani u kartonsku ambalažu i koji zahtevaju posebnu manipulaciju) se uvećava za 50%",
           "source": "dexpress_ups"
         },
         {
           "id": "declared_value",
           "label_en": "Declared value",
           "rule": "1.5% of declared value, minimum 180 RSD incl. VAT.",
-          "amount_rsd": 180.0,
+          "amount_rsd": 180,
           "percent": 1.5,
           "quote": "Pošiljka sa označenom vrednošću naplaćuje se 1,5% od naznačene vrednosti, a minimalno 180,00 dinara sa PDV-om.",
           "source": "dexpress_ups"
@@ -577,7 +1011,7 @@
         "fee": {
           "type": "percent_with_min",
           "percent": 1.5,
-          "min_rsd": 180.0,
+          "min_rsd": 180,
           "quote": "Pošiljka sa otkupninom naplaćuje se 1,5% od naznačene otkupnine, a minimalno 180,00 dinara sa PDV-om"
         },
         "payout_fee": null,
@@ -642,59 +1076,59 @@
           "bands": [
             {
               "max_kg": 0.5,
-              "price_rsd": 510.0,
+              "price_rsd": 510,
               "quote": "od 0 do 0,5 kg 425,00 85,00 510,00"
             },
             {
               "max_kg": 2,
-              "price_rsd": 715.0,
+              "price_rsd": 715,
               "quote": "od 0,5 do 2 kg 595,83 119,17 715,00"
             },
             {
               "max_kg": 5,
-              "price_rsd": 1020.0,
+              "price_rsd": 1020,
               "quote": "od 2 do 5 kg 850,00 170,00 1.020,00"
             },
             {
               "max_kg": 10,
-              "price_rsd": 1280.0,
+              "price_rsd": 1280,
               "quote": "od 5 do 10 kg 1.066,67 213,33 1.280,00"
             },
             {
               "max_kg": 15,
-              "price_rsd": 1700.0,
+              "price_rsd": 1700,
               "quote": "od 10 do 15 kg 1.416,67 283,33 1.700,00"
             },
             {
               "max_kg": 20,
-              "price_rsd": 1790.0,
+              "price_rsd": 1790,
               "quote": "od 15 do 20 kg 1.491,67 298,33 1.790,00"
             },
             {
               "max_kg": 30,
-              "price_rsd": 2210.0,
+              "price_rsd": 2210,
               "quote": "od 20 do 30 kg 1.841,67 368,33 2.210,00"
             },
             {
               "max_kg": 50,
-              "price_rsd": 3140.0,
+              "price_rsd": 3140,
               "quote": "od 30 do 50 kg 2.616,67 523,33 3.140,00"
             },
             {
               "max_kg": 70,
-              "price_rsd": 4230.0,
+              "price_rsd": 4230,
               "quote": "od 50 do 70 kg 3.525,00 705,00 4.230,00"
             },
             {
               "max_kg": 100,
-              "price_rsd": 5520.0,
+              "price_rsd": 5520,
               "quote": "od 70 do 100 kg 4.600,00 920,00 5.520,00"
             }
           ],
           "over_max": {
             "from_kg": 100,
             "to_kg": null,
-            "per_kg_rsd": 72.0,
+            "per_kg_rsd": 72,
             "quote": "Za svaki naredni kilogram za pošiljku mase preko 100 kg, na cenu po masi dodaje se 60,00 RSD bez PDV-a, 72,00 RSD sa PDV-om."
           },
           "max_kg": null,
@@ -708,7 +1142,7 @@
           "id": "overweight_colli",
           "label_en": "Overweight piece in a multi-piece shipment (31.5-50 kg)",
           "rule": "+540 RSD incl. VAT per piece weighing 31.5-50 kg in a multi-piece shipment.",
-          "amount_rsd": 540.0,
+          "amount_rsd": 540,
           "percent": null,
           "quote": "dodatnih 540,00 RSD sa PDV-om za svako pojedinačno koleto pripadajuće pošiljke, ukoliko ima masu od 31,5 kg do 50 kg.",
           "source": "city_pricelist_html"
@@ -717,7 +1151,7 @@
           "id": "bulky",
           "label_en": "Bulky (over 60x60x60 cm)",
           "rule": "+720 RSD incl. VAT per piece exceeding 60x60x60 cm; any shipment over 60x60x60 cm counts as bulky.",
-          "amount_rsd": 720.0,
+          "amount_rsd": 720,
           "percent": null,
           "quote": "dodatnih 720,00 RSD sa PDV-om za svako pojedinačno koleto pripadajuće pošiljke ukoliko prelazi maksimalne dimenzije za standardnu pošiljku (60x60x60 cm).",
           "source": "city_pricelist_html"
@@ -726,7 +1160,7 @@
           "id": "fragile",
           "label_en": "Fragile (separate handling)",
           "rule": "+720 RSD incl. VAT per registered fragile piece.",
-          "amount_rsd": 720.0,
+          "amount_rsd": 720,
           "percent": null,
           "quote": "720,00 RSD sa PDV-om za izdvojenu pošiljku (za svako pojedinačno registrovano koleto",
           "source": "city_pricelist_html"
@@ -748,7 +1182,7 @@
           "tiers": [
             {
               "up_to_rsd": 10000,
-              "fixed_rsd": 216.0
+              "fixed_rsd": 216
             },
             {
               "above_rsd": 10000,
@@ -791,7 +1225,7 @@
         "prices_include_vat": true,
         "note": "Price list shows net, 20% VAT and VAT-inclusive prices; values stored are VAT-inclusive. The 0.2% COD fee is not marked as with or without VAT.",
         "source": "aks_ups",
-        "quote": "Standardnii cenovnik Cena и Masa u kg. PDV 20% Cena sa PDV-om dinarima Do 0.5 kg"
+        "quote": "Standardni cenovnik Cena u Masa u kg. PDV 20% Cena sa PDV-om dinarima Do 0.5 kg"
       },
       "services": [
         {
@@ -801,54 +1235,54 @@
           "bands": [
             {
               "max_kg": 0.5,
-              "price_rsd": 450.0,
+              "price_rsd": 450,
               "quote": "Do 0.5 kg 375,00 75,00 450,00"
             },
             {
               "max_kg": 1,
-              "price_rsd": 520.0,
+              "price_rsd": 520,
               "quote": "preko 0.5kg do1 kg 433,33 86,67 520,00"
             },
             {
               "max_kg": 2,
-              "price_rsd": 600.0,
-              "quote": "preko 1 kg do 2 kg 500,00 100,00 600,00"
+              "price_rsd": 600,
+              "quote": "preko 1kg do 2 kg 500,00 100,00 600,00"
             },
             {
               "max_kg": 5,
-              "price_rsd": 820.0,
+              "price_rsd": 820,
               "quote": "preko 2kg do 5 kg 683,33 136,67 820,00"
             },
             {
               "max_kg": 10,
-              "price_rsd": 1050.0,
+              "price_rsd": 1050,
               "quote": "preko 5kg do 10 kg 875,00 175,00 1.050,00"
             },
             {
               "max_kg": 15,
-              "price_rsd": 1350.0,
-              "quote": "preko 10kg до 15 kg 1.125,00 225,00 1.350,00"
+              "price_rsd": 1350,
+              "quote": "preko 10kg do 15 kg 1.125,00 225,00 1.350,00"
             },
             {
               "max_kg": 20,
-              "price_rsd": 1450.0,
+              "price_rsd": 1450,
               "quote": "preko 15kg do 20 kg 1.208,33 241,67 1.450,00"
             },
             {
               "max_kg": 30,
-              "price_rsd": 1650.0,
-              "quote": "preko 20kg do 30 kg 1.375,00 • 275,00 1.650,00"
+              "price_rsd": 1650,
+              "quote": "preko 20kg do 30 kg 1.375,00 275,00 1.650,00"
             },
             {
               "max_kg": 50,
-              "price_rsd": 2500.0,
+              "price_rsd": 2500,
               "quote": "preko 30kg do 50 kg 2.083,33 416,67 2.500,00"
             }
           ],
           "over_max": {
             "from_kg": 50,
             "to_kg": 1000,
-            "per_kg_rsd": 52.0,
+            "per_kg_rsd": 52,
             "quote": "Za svaki naredni kilogram za pošiljku mase preko 50 kg do 1.000 kg na cenu po masi dodaje se 52,00 RSD sa PDV-om."
           },
           "max_kg": 1000,
@@ -861,8 +1295,8 @@
         "divisor": 6666,
         "applies_from_kg": 50,
         "note": "Applies to large-volume shipments: over 50 kg mass or over 0.5 m3 volume.",
-        "quote": "* Za pošiljke velikih zapremina (preko 50 kg mase, odnosno 0,5тз zapremine), primenjuje se takozvani volumenski obračun mase",
-        "quote_divisor": "visine, dužine i širine pošiljke u cm podeli sa brojem 6666.",
+        "quote": "* Za pošiljke velikih zapremina (preko 50 kg mase, odnosno 0,5m³ zapremine), primenjuje se takozvani volumenski obračun mase",
+        "divisor_quote": "visine, dužine i širine pošiljke u cm podeli sa brojem 6666.",
         "source": "aks_ups"
       },
       "surcharges": [
@@ -870,36 +1304,36 @@
           "id": "non_standard",
           "label_en": "Non-standard shipment (shape, mass or dimensions need special handling)",
           "rule": "+1,000 RSD incl. VAT on top of the weight price; max any side 3 m or length+girth 4 m.",
-          "amount_rsd": 1000.0,
+          "amount_rsd": 1000,
           "percent": null,
-          "quote": "Na cenu iz standardnog cenovnika utvrdjenu po masi pošiljke dodaje se dopunska poštarina od 1.000,00 RSD sa PDV от",
+          "quote": "Na cenu iz standardnog cenovnika utvrdjenu po masi pošiljke dodaje se dopunska poštarina od 1.000,00 RSD sa PDV-om",
           "source": "aks_ups"
         },
         {
           "id": "fragile",
           "label_en": "Fragile (separate handling)",
           "rule": "+700 RSD incl. VAT.",
-          "amount_rsd": 700.0,
+          "amount_rsd": 700,
           "percent": null,
-          "quote": "Postupanje sa izdvojenom (1omljivom) pošiljkom, парlаćије se 700,00 RSD sa PDV-om;",
+          "quote": "Postupanje sa izdvojenom (lomljivom) pošiljkom, naplaćuje se 700,00 RSD sa PDV-om;",
           "source": "aks_ups"
         },
         {
           "id": "min_per_piece",
           "label_en": "Minimum price per piece in a multi-piece shipment",
           "rule": "If total postage / number of pieces < 216 RSD, charge pieces x 216 RSD incl. VAT.",
-          "amount_rsd": 216.0,
+          "amount_rsd": 216,
           "percent": null,
-          "quote": "Zaštitna cena po jednom koietu u zbirnoj pošiljci iznosi 216,00 RSD sa PDV-m.",
+          "quote": "Zaštitna cena po jednom koletu u zbirnoj pošiljci iznosi 216,00 RSD sa PDV-m.",
           "source": "aks_ups"
         },
         {
           "id": "declared_value",
           "label_en": "Declared value",
           "rule": "1.5% of declared value, minimum 202 RSD incl. VAT.",
-          "amount_rsd": 202.0,
+          "amount_rsd": 202,
           "percent": 1.5,
-          "quote": "*Za vrednosne pošiljke па cenu usluge, dodaje se 1 ,5% od naznačene vrednosti, a minimalno 202,00 RSD sa PDV-om;",
+          "quote": "*Za vrednosne pošiljke na cenu usluge, dodaje se 1,5% od naznačene vrednosti, a minimalno 202,00 RSD sa PDV-om;",
           "source": "aks_ups"
         }
       ],
@@ -914,9 +1348,9 @@
         "payout_fee": {
           "type": "percent_with_min",
           "percent": 1.5,
-          "min_rsd": 202.0,
+          "min_rsd": 202,
           "applies_to": "collection of the COD amount and payment to the client's current account",
-          "quote": "*Za otkupne pošiljke za koje se vrši naplata otkupnih iznosa i uplata na tekući гаčип Korisnika usluga, naplaćuje se 1,5% od otkupnog iznosa, a minimalno 202,00 RSD sa"
+          "quote": "*Za otkupne pošiljke za koje se vrši naplata otkupnih iznosa i uplata na tekući račun Korisnika usluga, naplaćuje se 1,5% od otkupnog iznosa, a minimalno 202,00 RSD sa"
         },
         "max_cod_rsd": null,
         "notes_en": "Two separate lines: 0.2% of the COD amount added to the service price, and 1.5% (min 202 RSD incl. VAT) for collecting the COD amount and paying it into the client's current account. The list does not say whether both apply to the same shipment or who pays.",
@@ -946,7 +1380,7 @@
         "prices_include_vat": true,
         "note": "Price list shows net, VAT and VAT-inclusive prices; values stored are VAT-inclusive. COD/insurance fees are stated 'sa PDV'.",
         "source": "bex_ups",
-        "quote": "Cena bez PDV (RSD) PDV (R5D) Cena sa PDV (R5D) 412,50 82,50 495,00"
+        "quote": "Cena bez PDV (RSD) PDV (RSD) Cena sa PDV (RSD) 412,50 82,50 495,00"
       },
       "services": [
         {
@@ -956,51 +1390,51 @@
           "bands": [
             {
               "max_kg": 0.5,
-              "price_rsd": 495.0,
+              "price_rsd": 495,
               "quote": "412,50 82,50 495,00",
               "verified_visually": true,
               "page": 1
             },
             {
               "max_kg": 1,
-              "price_rsd": 550.0,
+              "price_rsd": 550,
               "quote": "2 Preko 0,5 do 1 458,33 550,00"
             },
             {
               "max_kg": 2,
-              "price_rsd": 660.0,
+              "price_rsd": 660,
               "quote": null,
               "verified_visually": true,
               "page": 1
             },
             {
               "max_kg": 5,
-              "price_rsd": 808.0,
-              "quote": "Preko 2 до 5 673,33 134,67 808,00"
+              "price_rsd": 808,
+              "quote": "Preko 2 do 5 673,33 134,67 808,00"
             },
             {
               "max_kg": 10,
-              "price_rsd": 1067.0,
-              "quote": "Preko 5 до 10 889,17 177,83 1.067,00"
+              "price_rsd": 1067,
+              "quote": "Preko 5 do 10 889,17 177,83 1.067,00"
             },
             {
               "max_kg": 15,
-              "price_rsd": 1372.0,
+              "price_rsd": 1372,
               "quote": "Preko 10 do 15 1.143,33 228,67 1.372,00"
             },
             {
               "max_kg": 20,
-              "price_rsd": 1525.0,
+              "price_rsd": 1525,
               "quote": "Preko 15 do 20 1.270,83 254,17 1.525,00"
             },
             {
               "max_kg": 30,
-              "price_rsd": 1755.0,
-              "quote": "Preko 20 до 30 1.462,50 292,50 1.755,00"
+              "price_rsd": 1755,
+              "quote": "Preko 20 do 30 1.462,50 292,50 1.755,00"
             },
             {
               "max_kg": 50,
-              "price_rsd": 2580.0,
+              "price_rsd": 2580,
               "quote": null,
               "verified_visually": true,
               "page": 1
@@ -1009,8 +1443,8 @@
           "over_max": {
             "from_kg": 50,
             "to_kg": null,
-            "per_kg_rsd": 47.0,
-            "quote": "* Preko 50 kg primenJuje se cena dodatnih 47,00 R5D sa PDV-om za svaki naredni kilogram."
+            "per_kg_rsd": 47,
+            "quote": "* Preko 50 kg primenjuje se cena dodatnih 47,00 RSD sa PDV-om za svaki naredni kilogram."
           },
           "max_kg": null,
           "source": "bex_ups"
@@ -1020,8 +1454,8 @@
         "divisor": 5000,
         "applies_from_kg": 2,
         "note": "Applies to shipments over 2 kg (chargeable weight = greater of measured and volumetric).",
-        "quote": "* Za sve pošiljke preko 2 kg prilikom обгаčцла сепа koristfće se veća oбračunska vrednost u odnosu na izmerenu masu i volumetrijsku vrednost.",
-        "quote_divisor": "volumetrijsku masu izračunava ро formuli: (dužina и ст x visina u cm x širina и ст) /5000",
+        "quote": "* Za sve pošiljke preko 2 kg prilikom obračuna cena koristiće se veća obračunska vrednost u odnosu na izmerenu masu i volumetrijsku vrednost.",
+        "divisor_quote": "volumetrijsku masu izračunava po formuli: (dužina u cm × visina u cm × širina u cm) / 5000",
         "source": "bex_ups"
       },
       "surcharges": [
@@ -1029,7 +1463,7 @@
           "id": "belgrade_municipality_delivery",
           "label_en": "Delivery to listed Belgrade municipalities",
           "rule": "+66 RSD incl. VAT for delivery in Stari Grad, Čukarica, Vračar, Novi Beograd, Zemun, Palilula, Zvezdara, Rakovica, Savski venac, Voždovac.",
-          "amount_rsd": 66.0,
+          "amount_rsd": 66,
           "percent": null,
           "quote": null,
           "verified_visually": true,
@@ -1040,25 +1474,25 @@
           "id": "belgrade_municipality_pickup",
           "label_en": "Pickup from sender in listed Belgrade municipalities",
           "rule": "+66 RSD incl. VAT for pickup in the same listed Belgrade municipalities.",
-          "amount_rsd": 66.0,
+          "amount_rsd": 66,
           "percent": null,
-          "quote": "Preuzimanje za područja opština u Beogradu I(oja 31 55,00 11,00 66,00",
+          "quote": "Preuzimanje za područja opština u Beogradu koja 31 55,00 11,00 66,00",
           "source": "bex_ups"
         },
         {
           "id": "rural_delivery",
           "label_en": "Delivery to listed rural areas",
           "rule": "+132 RSD incl. VAT (list of villages on p.4).",
-          "amount_rsd": 132.0,
+          "amount_rsd": 132,
           "percent": null,
-          "quote": "Dostava za.ruralna područja koja su navedena u 34 , 110,00 22,00 132,00",
+          "quote": "Dostava za ruralna područja koja su navedena u 34 110,00 22,00 132,00",
           "source": "bex_ups"
         },
         {
           "id": "rural_pickup",
           "label_en": "Pickup in listed rural areas",
           "rule": "+132 RSD incl. VAT.",
-          "amount_rsd": 132.0,
+          "amount_rsd": 132,
           "percent": null,
           "quote": "Preuzimanje za ruralna područja koja su 33 110,00 22,00 132,00",
           "source": "bex_ups"
@@ -1067,27 +1501,27 @@
           "id": "cod_insurance_over_20000",
           "label_en": "Insurance of COD shipments over 20,000 RSD",
           "rule": "1% of shipment value, minimum 200 RSD incl. VAT, for COD shipments above 20,000 RSD (document does not say whether mandatory).",
-          "amount_rsd": 200.0,
+          "amount_rsd": 200,
           "percent": 1,
-          "quote": "Osiguranje otkupnih pošiljaka > 20.000,00 R5D 1% od vrednosti pošiljke, minimalno 200,00 RSD",
+          "quote": "Osiguranje otkupnih pošiljaka > 20.000,00 RSD 1% od vrednosti pošiljke, minimalno 200,00 RSD",
           "source": "bex_ups"
         },
         {
           "id": "declared_value",
           "label_en": "Insurance of content value",
           "rule": "1% of declared value, minimum 100 RSD incl. VAT.",
-          "amount_rsd": 100.0,
+          "amount_rsd": 100,
           "percent": 1,
-          "quote": "Osiguranje vrednosti sadržaja pošiljke: 1% od iznosa unete vrednosti, minimalno 100;00 RSD",
+          "quote": "Osiguranje vrednosti sadržaja pošiljke: 1% od iznosa unete vrednosti, minimalno 100,00 RSD",
           "source": "bex_ups"
         },
         {
           "id": "min_per_piece",
           "label_en": "Minimum price per piece in a multi-piece shipment",
           "rule": "If total postage / number of pieces < 216 RSD, charge pieces x 216 RSD incl. VAT.",
-          "amount_rsd": 216.0,
+          "amount_rsd": 216,
           "percent": null,
-          "quote": "Zaštitna сепа роједпот koletu u zbirnoj pošiljci iznosi 216,00 RSDsa PDV.",
+          "quote": "Zaštitna cena po jednom koletu u zbirnoj pošiljci iznosi 216,00 RSD sa PDV.",
           "source": "bex_ups"
         }
       ],
@@ -1096,8 +1530,8 @@
         "fee": {
           "type": "percent_with_min",
           "percent": 1.5,
-          "min_rsd": 180.0,
-          "quote": "Uplata otkupnine na tekući račun korisnika 1,5 % od iznosa otkupnine, minimalno 180,00 R5D"
+          "min_rsd": 180,
+          "quote": "Uplata otkupnine na tekući račun korisnika 1,5 % od iznosa otkupnine, minimalno 180,00 RSD"
         },
         "payout_fee": null,
         "max_cod_rsd": null,

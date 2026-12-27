@@ -28,9 +28,13 @@ Live site: https://pouzece-desk.github.io/
   provider the visitor picks in the settings. Nothing goes to the carriers.
 - **Data**: `data/carriers.json` is the source of truth: Post Express (Pošta Srbije),
   D Express, City Express, AKS Express Kurir and BEX Express. Every price, fee and limit has
-  a verbatim quote and its source: the carrier's price list in the regulator's public
-  register (RATEL, ceneusluga.rs) or the carrier's own website. A carrier without a public
-  document for something is shown as "No published data", never guessed.
+  a quote of the document's printed wording and its source: the carrier's price list in the
+  regulator's public register (RATEL, ceneusluga.rs) or the carrier's own website. Where a
+  scanned price list's OCR text layer misreads a word ("R5D" for "RSD"), the quote gives the
+  printed word, read by eye against the page, and the source lists each such correction
+  (`layer_fixes`), which `scripts/verify-sources.mjs` applies when it checks the quotes. A
+  carrier without a public document for something is shown as "No published data", never
+  guessed.
 
 ### The agent network
 
@@ -111,7 +115,8 @@ To check the data against the documents as published today:
     node scripts/verify-sources.mjs
 
 It downloads every source, compares its SHA-256 with the one recorded and checks that every
-quote is still in the document's text. It needs pdftotext (poppler-utils); `scripts/ca`
+quote is still in the document's printed text (the text layer with the source's `layer_fixes`
+put right; a listed misreading the layer no longer holds is reported). It needs pdftotext (poppler-utils); `scripts/ca`
 holds the intermediate certificate the regulator's register does not send.
 
 ## Run it locally

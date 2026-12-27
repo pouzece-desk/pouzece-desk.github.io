@@ -1,6 +1,9 @@
 // Checks every number in data/carriers.json against its source, as published today:
 // downloads each source document, compares its SHA-256 with the one recorded, and checks
-// that every quote recorded for that source is still in the document's text.
+// that every quote recorded for that source is still in the document's printed text: for a
+// scanned PDF, its OCR text layer with the misreadings listed under the source (layer_fixes,
+// each read by eye against the printed page) put right. A listed misreading the layer does
+// not hold is a problem too, so the list cannot keep a stale entry.
 // Usage: node scripts/verify-sources.mjs   (needs pdftotext from poppler-utils for PDFs)
 //
 // The regulator's register (ceneusluga.rs) does not send its intermediate certificate.
@@ -13,6 +16,7 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectQuotes, printedText } from "./quote-text.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const ca = `${root}scripts/ca/sectigo-public-server-authentication-ca-dv-r36.pem`;
@@ -32,43 +36,6 @@ if (!process.env.NODE_EXTRA_CA_CERTS) {
  */
 export function normalise(text) {
   return String(text).replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
-}
-
-/**
- * Collect every quote in the data with the source it belongs to.
- *
- * :param data: The parsed carriers.json.
- * :return: A list of {source, quote, where}.
- */
-export function collectQuotes(data) {
-  const found = [];
-  const walk = (node, source, where) => {
-    if (Array.isArray(node)) {
-      node.forEach((item, index) => walk(item, source, `${where}[${index}]`));
-      return;
-    }
-    if (!node || typeof node !== "object") {
-      return;
-    }
-    const here = node.source || source;
-    for (const [key, value] of Object.entries(node)) {
-      if ((key === "quote" || key.endsWith("_quote")) && typeof value === "string") {
-        const own = key === "quote" ? null : node[`${key.slice(0, -"_quote".length)}_source`];
-        found.push({ source: own || here, quote: value, where: `${where}.${key}` });
-      } else if (key === "quotes" && Array.isArray(value)) {
-        value.filter((item) => typeof item === "string").forEach((quote, index) => found.push({ source: here, quote, where: `${where}.quotes[${index}]` }));
-      } else if (typeof value === "object") {
-        walk(value, here, `${where}.${key}`);
-      }
-    }
-  };
-  for (const [id, source] of Object.entries(data.sources)) {
-    if (source.doc_date_quote) {
-      found.push({ source: id, quote: source.doc_date_quote, where: `sources.${id}.doc_date_quote` });
-    }
-  }
-  data.carriers.forEach((carrier) => walk(carrier, null, carrier.id));
-  return found;
 }
 
 /** Named HTML entities that Serbian pages use for letters and spaces. */
@@ -147,7 +114,12 @@ for (const [id, source] of Object.entries(data.sources)) {
   }
   const sha = createHash("sha256").update(bytes).digest("hex");
   const same = sha === source.sha256;
-  const text = normalise(documentText(bytes, source.kind));
+  const printed = printedText(normalise(documentText(bytes, source.kind)), source.layer_fixes || []);
+  const text = printed.text;
+  for (const misreading of printed.missing) {
+    problems += 1;
+    console.log(`STALE FIX   ${id}: the listed misreading "${misreading}" is not in the text layer`);
+  }
   const own = quotes.filter((item) => item.source === id);
   const missing = own.filter((item) => !text.includes(normalise(item.quote)));
   checked += own.length - missing.length;
