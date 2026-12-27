@@ -2,6 +2,7 @@
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
 import { App } from "./js/desk-page.js";
+import { TERMS } from "./js/terms-panel.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -52,11 +53,7 @@ export class AssistantMount {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
-      AssistantMount.engine = booted.engine;
-      AssistantMount.defaultReview = booted.engine.onActionConfirm;
-      booted.engine.onActionConfirm = AssistantMount.review;
-      AssistantMount.defaultConsent = booted.engine.onConsent;
-      booted.engine.onConsent = AssistantMount.consent;
+      AssistantMount.wire(booted.engine);
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
@@ -95,6 +92,23 @@ export class AssistantMount {
     if (first) {
       first.textContent = AssistantMount.GREETING;
     }
+  }
+
+  /**
+   * Put this page's dialogs and consent card in the runtime's place, keeping the runtime's
+   * own for everything else.
+   *
+   * :param engine: The booted runtime engine.
+   */
+  static wire(engine) {
+    AssistantMount.engine = engine;
+    AssistantMount.defaultReview = engine.onActionConfirm;
+    engine.onActionConfirm = AssistantMount.review;
+    AssistantMount.defaultConsent = engine.onConsent;
+    engine.onConsent = AssistantMount.consent;
+    // The carrier-terms card reads Pouzece Rules only after the runtime's consent card,
+    // which also remembers "Always allow" for that origin.
+    TERMS.ask = (contact) => engine.requestConsent(contact);
   }
 
   /**

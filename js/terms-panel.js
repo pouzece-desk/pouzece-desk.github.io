@@ -60,12 +60,43 @@ function link(text, href) {
  */
 export class CarrierTerms {
   /**
-   * :param options: {fetch} to read rules.json; the browser's fetch by default.
+   * What the consent card names before the page reads Pouzece Rules: its host, its name and
+   * why the page contacts it. The runtime names a partner by host too, so "Always allow"
+   * given for carrier_rules also covers this read, and the other way round.
+   */
+  static CONTACT = Object.freeze({
+    peerOrigin: new URL(RULES_SITE.link).host,
+    peerLabel: RULES_SITE.name,
+    requestText: "Read its published carrier rules (data/rules.json) to show the exact wording in the card next to the chat.",
+  });
+
+  /**
+   * :param options: {fetch, ask}. fetch reads rules.json; the browser's fetch by default.
+   *   ask(contact) asks the visitor whether the page may contact Pouzece Rules and answers
+   *   "allow" or anything else; site.js sets it to the runtime's consent card. With no ask,
+   *   the page never contacts Pouzece Rules.
    */
   constructor(options = {}) {
     this.fetch = options.fetch || ((...args) => globalThis.fetch(...args));
+    this.ask = options.ask || null;
     this.data = null;
     this.shown = null;
+  }
+
+  /**
+   * Whether the page may read Pouzece Rules now. Data already read on this page needs no new
+   * contact, so it needs no new answer; otherwise the visitor answers the consent card first.
+   *
+   * :return: True when the data is in hand or the visitor allowed the contact.
+   */
+  async mayRead() {
+    if (this.data) {
+      return true;
+    }
+    if (typeof this.ask !== "function") {
+      return false;
+    }
+    return (await this.ask({ ...CarrierTerms.CONTACT })) === "allow";
   }
 
   /**
@@ -147,10 +178,19 @@ export class CarrierTerms {
    *
    * :param args: {carrierId, topic}.
    * :return: {ok: true, shownOnPage, carrier, topic, published, short, answer, articles, documents, ruleUrl}
-   *   or {ok: false, reason, ruleUrl}.
+   *   or {ok: false, reason, ruleUrl}, also when the visitor declines the contact.
    */
   async show(args) {
     const ruleUrl = CarrierTerms.ruleUrl(args.carrierId, args.topic);
+    // The page contacts another origin only after the visitor allows it (spec §3.2).
+    // Declined, the card stays as it was and nothing is read.
+    if (!(await this.mayRead())) {
+      return {
+        ok: false,
+        reason: `The visitor did not allow reading ${RULES_SITE.name}, so the card next to the chat does not show the wording. Answer from carrier_rules' reply and give the rule's link.`,
+        ruleUrl,
+      };
+    }
     let data;
     try {
       data = await this.load();

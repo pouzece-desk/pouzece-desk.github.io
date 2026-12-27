@@ -88,7 +88,7 @@ class SiteActions {
   static showTermsAction() {
     return {
       name: "show_carrier_terms",
-      description: "Show one carrier's rule from Pouzece Rules' open data in the card next to the chat: the summary and the exact wording from the carrier's documents, with the article and links. Call it only when the visitor asks about a carrier's terms, after carrier_rules has answered: once for each rule in its answer, with the same carrier and topic, so the visitor reads the wording there. Returns Pouzece Rules' English summary of the rule, its articles, documents and link, never the wording itself, which the visitor reads in the card.",
+      description: "Show one carrier's rule from Pouzece Rules' open data in the card next to the chat: the summary and the exact wording from the carrier's documents, with the article and links. Call it only when the visitor asks about a carrier's terms, after carrier_rules has answered: once for each rule in its answer, with the same carrier and topic, so the visitor reads the wording there. Returns Pouzece Rules' English summary of the rule, its articles, documents and link, never the wording itself, which the visitor reads in the card. The page first asks the visitor whether it may read Pouzece Rules; declined, it returns ok false and the card stays closed.",
       effect: "write",
       inputSchema: {
         type: "object",

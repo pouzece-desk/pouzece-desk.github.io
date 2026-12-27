@@ -47,7 +47,7 @@ Network `pouzece_desk`, front agent `pouzece_desk_assistant`, default model
 | `quote_parcel` | read | Prices one parcel with every carrier, with each rule and its source document, and the carriers that cannot take it and why. Changes nothing. |
 | `cod_fees` | read | Gives every carrier's cash-on-delivery fee and payout fee on one amount, lowest first, with each rule and its source document. These fees depend on the amount alone, so it takes no weight or destination: asked only for a cash-on-delivery fee, a model otherwise filled `quote_parcel`'s required weight with a figure the visitor never gave. Changes nothing. |
 | `show_quote_on_page` | write | Fills the page's calculator with the same parcel and shows the comparison there. |
-| `show_carrier_terms` | write | Shows one carrier's rule from Pouzece Rules' open data (`data/rules.json`) in the card next to the chat: the summary and the exact wording from the carrier's documents, with the article and links (`js/terms-panel.js`). Returns the summary, articles, documents and the rule's link, never the wording. |
+| `show_carrier_terms` | write | Shows one carrier's rule from Pouzece Rules' open data (`data/rules.json`) in the card next to the chat: the summary and the exact wording from the carrier's documents, with the article and links (`js/terms-panel.js`). Before its first read of Pouzece Rules on the page it asks the visitor on the runtime's consent card; declined, the card stays closed and nothing is read. Returns the summary, articles, documents and the rule's link, never the wording. |
 | `record_parcel` | irreversible | Records one parcel in the ledger, under the seller's own reference. The page's own dialog shows the details and runs the page's own check first. |
 | `close_ledger_entry` | irreversible | Marks an awaiting entry as paid out or returned, after the visitor confirms. |
 
@@ -78,7 +78,11 @@ such as how long a parcel is kept or what happens when a buyer refuses it.
   `pouzece_desk.hocon`. `peer_policy.mode` is `closed`, so no other site is called.
 - **The consent card** comes before any contact. It shows the label, the partner's host
   and the first 140 characters of the request. **Always allow** skips the card for every
-  partner on that host until the page is reloaded.
+  partner on that host until the page is reloaded. The carrier-terms card's read of
+  `data/rules.json` is a contact too, so it asks on the same card first, with its purpose
+  as the request, and shares **Always allow** with the partner network, both keyed by the
+  host `pouzece-rules.github.io` (`CarrierTerms.CONTACT` in `js/terms-panel.js`, wired in
+  `site.js` `AssistantMount.wire`).
 - **The request** is a short question, such as which carriers publish a storage period.
   The assistant is told never to put names, emails, phone numbers or booking codes in
   it. The runtime does not filter it, so the visitor checks it on the card. These partner
@@ -87,8 +91,9 @@ such as how long a parcel is kept or what happens when a buyer refuses it.
   published terms and books nothing.
 - **The wording** of a rule the partner answers about is shown by the desk itself: the
   card next to the chat reads `https://pouzece-rules.github.io/data/rules.json`, the file
-  Pouzece Rules' `tools/verify.py` checks against the documents. If that file cannot be
-  read, the card says so and links the rule on Pouzece Rules.
+  Pouzece Rules' `tools/verify.py` checks against the documents, once per page load and
+  only after the visitor allows it. If that file cannot be read, the card says so and
+  links the rule on Pouzece Rules, and the next read asks again.
 - **Where it runs**: the partner's network runs in this browser, on the visitor's key,
   with only the two reads its bridge shares (`get_carrier_rules`, `compare_topic`). Both
   return public terms; the partner shares no write. A call costs more tokens than the

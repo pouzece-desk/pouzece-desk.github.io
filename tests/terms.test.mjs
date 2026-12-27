@@ -6,7 +6,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { App, DeskHarness } from "./site_harness.mjs";
-import { CarrierTerms, RULES_DATA_URL, TERMS_TOPICS } from "../js/terms-panel.js";
+import { CarrierTerms, RULES_DATA_URL, TERMS, TERMS_TOPICS } from "../js/terms-panel.js";
+import { AssistantMount } from "../site.js";
 
 /**
  * Checks for the carrier-terms card and its action.
@@ -70,6 +71,21 @@ class TermsTest {
   }
 
   /**
+   * A consent question that answers the same each time and keeps what it was asked.
+   *
+   * :param answer: The visitor's answer, such as "allow" or "decline".
+   * :return: The ask function, with asked on it.
+   */
+  static asker(answer) {
+    const ask = async (contact) => {
+      ask.asked.push(contact);
+      return answer;
+    };
+    ask.asked = [];
+    return ask;
+  }
+
+  /**
    * Every node under an element with the given tag, in order.
    *
    * :param node: The element.
@@ -90,7 +106,7 @@ class TermsTest {
   /** The card shows each quote of the rule as rules.json gives it; the result has none of them. */
   static async testCardShowsWordingAndResultCarriesNone() {
     const fetch = TermsTest.fetcher();
-    const terms = new CarrierTerms({ fetch });
+    const terms = new CarrierTerms({ fetch, ask: TermsTest.asker("allow") });
     const result = await terms.show({ carrierId: "d_express", topic: "storage_period" });
     assert.equal(fetch.urls[0], RULES_DATA_URL);
     assert.equal(RULES_DATA_URL, "https://pouzece-rules.github.io/data/rules.json");
@@ -122,7 +138,7 @@ class TermsTest {
 
   /** A topic the terms do not cover shows what they say instead, grouped by document. */
   static async testGapShowsWhatTheTermsSayInstead() {
-    const terms = new CarrierTerms({ fetch: TermsTest.fetcher() });
+    const terms = new CarrierTerms({ fetch: TermsTest.fetcher(), ask: TermsTest.asker("allow") });
     const result = await terms.show({ carrierId: "d_express", topic: "cod_payout_deadline" });
     assert.equal(result.ok, true);
     assert.equal(result.published, false);
@@ -139,7 +155,7 @@ class TermsTest {
   /** An unreachable Pouzece Rules leaves a refusal and the rule's link, and the next call reads again. */
   static async testUnreachableSiteShowsRefusalAndRetries() {
     const fetch = TermsTest.fetcher(true);
-    const terms = new CarrierTerms({ fetch });
+    const terms = new CarrierTerms({ fetch, ask: TermsTest.asker("allow") });
     const result = await terms.show({ carrierId: "d_express", topic: "storage_period" });
     assert.equal(result.ok, false);
     assert.match(result.reason, /could not be reached/);
@@ -152,15 +168,97 @@ class TermsTest {
     assert.equal(TermsTest.find(card, "blockquote").length, 0);
     await terms.show({ carrierId: "d_express", topic: "storage_period" });
     assert.equal(fetch.calls, 2);
+    // A failed read is a contact that did not give the data, so the next one is asked again.
+    assert.equal(terms.ask.asked.length, 2);
   }
 
   /** A carrier or topic rules.json does not have is refused, not shown empty. */
   static async testMissingEntryIsRefused() {
-    const terms = new CarrierTerms({ fetch: TermsTest.fetcher() });
+    const terms = new CarrierTerms({ fetch: TermsTest.fetcher(), ask: TermsTest.asker("allow") });
     const result = await terms.show({ carrierId: "bex", topic: "storage_period" });
     assert.equal(result.ok, false);
     assert.match(result.reason, /no entry for this carrier and topic/);
     assert.equal(document.getElementById("terms-card").className, "terms-card terms-card--error");
+  }
+
+  /** Declined, the page reads nothing from Pouzece Rules and leaves the card as it was. */
+  static async testDeclinedConsentReadsNothing() {
+    const fetch = TermsTest.fetcher();
+    const ask = TermsTest.asker("decline");
+    const terms = new CarrierTerms({ fetch, ask });
+    const card = document.getElementById("terms-card");
+    card.replaceChildren();
+    card.hidden = true;
+    card.className = "terms-card";
+    const result = await terms.show({ carrierId: "d_express", topic: "storage_period" });
+    assert.equal(fetch.calls, 0);
+    assert.deepEqual(ask.asked, [{
+      peerOrigin: "pouzece-rules.github.io",
+      peerLabel: "Pouzece Rules",
+      requestText: "Read its published carrier rules (data/rules.json) to show the exact wording in the card next to the chat.",
+    }]);
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, "The visitor did not allow reading Pouzece Rules, so the card next to the chat does not show the wording. Answer from carrier_rules' reply and give the rule's link.");
+    assert.equal(result.ruleUrl, "https://pouzece-rules.github.io/#rule-d_express-storage_period");
+    assert.equal(card.hidden, true);
+    assert.equal(card.className, "terms-card");
+    assert.equal(card.children.length, 0);
+  }
+
+  /** With no way to ask the visitor, the page never contacts Pouzece Rules. */
+  static async testNoConsentCardReadsNothing() {
+    const fetch = TermsTest.fetcher();
+    const result = await new CarrierTerms({ fetch }).show({ carrierId: "d_express", topic: "storage_period" });
+    assert.equal(fetch.calls, 0);
+    assert.equal(result.ok, false);
+  }
+
+  /** Only "allow" opens the contact; any other answer, even one the runtime never gives, does not. */
+  static async testOnlyAllowOpensTheContact() {
+    for (const answer of ["always", "Allow", "", undefined, null, true]) {
+      const fetch = TermsTest.fetcher();
+      const result = await new CarrierTerms({ fetch, ask: TermsTest.asker(answer) }).show({ carrierId: "d_express", topic: "storage_period" });
+      assert.equal(fetch.calls, 0, `Answer ${JSON.stringify(answer)} opened the contact.`);
+      assert.equal(result.ok, false);
+    }
+  }
+
+  /** Data read once on this page needs no second contact, so the visitor is asked once. */
+  static async testReadDataIsNotAskedAgain() {
+    const fetch = TermsTest.fetcher();
+    const ask = TermsTest.asker("allow");
+    const terms = new CarrierTerms({ fetch, ask });
+    await terms.show({ carrierId: "d_express", topic: "storage_period" });
+    const second = await terms.show({ carrierId: "d_express", topic: "cod_payout_deadline" });
+    assert.equal(second.ok, true);
+    assert.equal(fetch.calls, 1);
+    assert.equal(ask.asked.length, 1);
+  }
+
+  /** The page's card asks through the runtime's consent, which remembers "Always allow" per origin. */
+  static async testPageAsksThroughTheRuntime() {
+    const asked = [];
+    const engine = {
+      onActionConfirm: async () => false,
+      onConsent: async () => "decline",
+      requestConsent: async (info) => {
+        asked.push(info);
+        return "allow";
+      },
+    };
+    const saved = { ask: TERMS.ask, engine: AssistantMount.engine, review: AssistantMount.defaultReview, consent: AssistantMount.defaultConsent };
+    try {
+      AssistantMount.wire(engine);
+      assert.equal(await TERMS.ask({ ...CarrierTerms.CONTACT }), "allow");
+      assert.deepEqual(asked, [{ ...CarrierTerms.CONTACT }]);
+      assert.equal(engine.onConsent, AssistantMount.consent);
+      assert.equal(engine.onActionConfirm, AssistantMount.review);
+    } finally {
+      TERMS.ask = saved.ask;
+      AssistantMount.engine = saved.engine;
+      AssistantMount.defaultReview = saved.review;
+      AssistantMount.defaultConsent = saved.consent;
+    }
   }
 
   /** The action takes the desk's carriers and Pouzece Rules' topics, and says it returns no wording. */
@@ -180,4 +278,9 @@ test("the card shows the rule's wording and the result carries none of it", Term
 test("a topic the terms do not cover shows what they say instead", TermsTest.testGapShowsWhatTheTermsSayInstead);
 test("an unreachable Pouzece Rules leaves a refusal with the rule's link and is read again", TermsTest.testUnreachableSiteShowsRefusalAndRetries);
 test("a carrier or topic rules.json lacks is refused", TermsTest.testMissingEntryIsRefused);
+test("declined, the page reads nothing from Pouzece Rules and leaves the card as it was", TermsTest.testDeclinedConsentReadsNothing);
+test("with no consent card, the page never contacts Pouzece Rules", TermsTest.testNoConsentCardReadsNothing);
+test("only an allow opens the contact with Pouzece Rules", TermsTest.testOnlyAllowOpensTheContact);
+test("rules read once on the page are not asked for again", TermsTest.testReadDataIsNotAskedAgain);
+test("the page asks through the runtime's consent card", TermsTest.testPageAsksThroughTheRuntime);
 test("show_carrier_terms takes the desk's carriers and the rules' topics", TermsTest.testActionIsRegistered);
