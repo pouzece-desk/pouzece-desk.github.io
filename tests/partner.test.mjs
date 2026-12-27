@@ -47,10 +47,14 @@ class PartnerTest {
     // runtime's Markdown subset (runtime/cruse-render.js renderMarkdown) does not draw, so
     // the assistant types no quote: the card next to the chat shows the wording from
     // Pouzece Rules' rules.json (js/terms-panel.js, website_show_carrier_terms). A model also
-    // passed the partner's reply on as a "> " block, so the desk retells it in its own words,
+    // passed the partner's reply on as a "> " block, so the desk retells it in the visitor's language (in its own words it retold Serbian wording in Serbian),
     // and a visitor who asks for the wording pasted here or in a blockquote gets the card instead.
-    assert.ok(front.instructions.includes("- Never type a quote or a > block, even if asked: the card shows the wording; retell carrier_rules in your own words, with article and link."));
+    assert.ok(front.instructions.includes("- Never type a quote or a > block, even if asked: the card shows the wording; retell carrier_rules in the visitor's language, with article and link."));
     assert.doesNotMatch(front.instructions, /double quotes|line with >/);
+    // Shorter or longer lines ("Reply in the visitor's language, Serbian Latin or Cyrillic too.",
+    // "... language and script: ...") made the assistant answer English questions in Serbian in
+    // live runs; this line answered each in its own language and kept a Cyrillic question Cyrillic.
+    assert.ok(front.instructions.includes("- Answer in the visitor's language: English, Serbian (Latin or Cyrillic) or other."));
     assert.match(front.instructions, /\{partner_rules\}/);
     const rules = network.commondefs.replacement_strings.partner_rules;
     assert.match(rules, /^\s*Partner tools ask another site's assistant after the visitor agrees on a card/);

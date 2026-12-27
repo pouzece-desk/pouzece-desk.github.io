@@ -12,7 +12,7 @@ import { CarrierTerms, RULES_DATA_URL, TERMS_TOPICS } from "../js/terms-panel.js
  * Checks for the carrier-terms card and its action.
  */
 class TermsTest {
-  /** A small rules.json in the shape Pouzece Rules publishes. */
+  /** A small rules.json in the shape Pouzece Rules publishes, with typographic quotation marks as in Pošta's terms. */
   static DATA = {
     topics: {
       storage_period: { label_en: "Storage period" },
@@ -32,7 +32,7 @@ class TermsTest {
             quote: "u trajanju od tri radna dana",
             article: "13.2",
             source: "dexpress_ou",
-            extra_quotes: [{ quote: "se primalac obaveštava putem SMS poruke", article: "13.2" }],
+            extra_quotes: [{ quote: "se primalac obaveštava „putem SMS poruke”", article: "13.2" }],
           },
           cod_payout_deadline: null,
         },
@@ -102,14 +102,14 @@ class TermsTest {
     assert.deepEqual(result.documents, [{ title: "Opšti uslovi D Express", url: "https://example.org/dexpress.pdf" }]);
     assert.equal(result.ruleUrl, "https://pouzece-rules.github.io/#rule-d_express-storage_period");
     const words = JSON.stringify(result);
-    for (const quote of ["u trajanju od tri radna dana", "se primalac obaveštava putem SMS poruke"]) {
+    for (const quote of ["u trajanju od tri radna dana", "se primalac obaveštava „putem SMS poruke”"]) {
       assert.ok(!words.includes(quote), `The result carries the wording "${quote}".`);
     }
     const card = document.getElementById("terms-card");
     assert.equal(card.hidden, false);
     assert.equal(card.className, "terms-card terms-card--fresh");
     const quotes = TermsTest.find(card, "blockquote");
-    assert.deepEqual(quotes.map((node) => node.textContent), ["u trajanju od tri radna dana", "se primalac obaveštava putem SMS poruke"]);
+    assert.deepEqual(quotes.map((node) => node.textContent), ["u trajanju od tri radna dana", "se primalac obaveštava „putem SMS poruke”"]);
     assert.ok(quotes.every((node) => node.getAttribute("lang") === "sr"));
     assert.deepEqual(TermsTest.find(card, "figcaption").map((node) => node.textContent), ["Article 13.2", "Article 13.2"]);
     const links = TermsTest.find(card, "a").map((node) => [node.textContent, node.href]);

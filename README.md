@@ -57,7 +57,7 @@ The assistant types no quote. A model retypes long Serbian wording with mistakes
 sets quotes as `> ` blocks that the runtime's Markdown subset does not draw. So the wording
 reaches the visitor only from the data, word for word: a carrier's terms in the card that
 `show_carrier_terms` fills, the price lists in the calculator and the sources table. It
-retells what Pouzece Rules answers in its own words, with the article and link.
+retells what Pouzece Rules answers in the visitor's language, with the article and link.
 
 ### Other agent sites
 
