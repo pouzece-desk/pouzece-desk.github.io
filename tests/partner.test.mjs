@@ -1,0 +1,59 @@
+// Checks the desk's link to its partner site, Pouzece Rules: the page, the read action,
+// the network and the manifest all name the same site.
+// Run: node --test "tests/*.test.mjs"
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { App } from "./site_harness.mjs";
+import { RULES_SITE } from "../js/desk-page.js";
+
+/**
+ * Checks for the partner link.
+ */
+class PartnerTest {
+  /** The partner's network URL: its site, then its network name. */
+  static NETWORK_URL = `${RULES_SITE.link}carrier_rules`;
+
+  /**
+   * Read a file of this site as JSON.
+   *
+   * :param name: Path from the site's root.
+   * :return: The parsed JSON.
+   */
+  static async json(name) {
+    return JSON.parse(await readFile(new URL(`../${name}`, import.meta.url), "utf8"));
+  }
+
+  /** The page links to the partner, and get_desk_state gives the same link for the agent to pass on. */
+  static async testPageAndStateGiveThePartnerLink() {
+    const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+    const link = html.match(/<a id="rules-site-link" href="([^"]+)">/);
+    assert.ok(link, "index.html has #rules-site-link");
+    assert.equal(link[1], RULES_SITE.link);
+    assert.deepEqual(App.page.getState().rulesSite, { name: RULES_SITE.name, link: RULES_SITE.link });
+  }
+
+  /** The network calls the partner by its exact URL, with a label and the template's partner rules. */
+  static async testNetworkCallsThePartner() {
+    const network = await PartnerTest.json("pouzece_desk.network.json");
+    const front = network.tools.find((tool) => tool.name === network.tools[0].name);
+    assert.ok(front.tools.includes(PartnerTest.NETWORK_URL));
+    assert.equal(network.link_labels[PartnerTest.NETWORK_URL], RULES_SITE.name);
+    assert.match(front.instructions, /ask carrier_rules in one short sentence/);
+    assert.match(front.instructions, /\{partner_rules\}/);
+    const rules = network.commondefs.replacement_strings.partner_rules;
+    assert.match(rules, /^\s*Partner tools ask another site's assistant after the visitor agrees on a card/);
+    assert.match(rules, /always give its link from website_get_desk_state/);
+  }
+
+  /** Only the partner's origin is allowed, and the peer policy stays closed. */
+  static async testManifestAllowsOnlyThePartner() {
+    const manifest = await PartnerTest.json("agent-manifest.json");
+    assert.deepEqual(manifest.allowed_peers, [new URL(RULES_SITE.link).origin]);
+    assert.equal(manifest.peer_policy.mode, "closed");
+  }
+}
+
+test("the page and get_desk_state give the partner's link", PartnerTest.testPageAndStateGiveThePartnerLink);
+test("the network calls the partner by its exact URL with the template's rules", PartnerTest.testNetworkCallsThePartner);
+test("the manifest allows only the partner and keeps the policy closed", PartnerTest.testManifestAllowsOnlyThePartner);

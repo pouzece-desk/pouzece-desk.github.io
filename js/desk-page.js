@@ -9,6 +9,9 @@ import { rsd, humanDate, belgradeToday } from "./format.js";
 export { DESTINATION_LABELS };
 
 /** Readable names of the statuses a quote line can have. */
+/** The partner site with the carriers' general terms; the page links to it as #rules-site-link. */
+export const RULES_SITE = Object.freeze({ name: "Pouzece Rules", link: "https://pouzece-rules.github.io/" });
+
 const STATUS_LABELS = Object.freeze({
   priced: "Priced",
   not_allowed: "Not possible",
@@ -299,6 +302,7 @@ export class DeskPage {
       pricesAsOfHuman: humanDate(SNAPSHOT.retrieved),
       destinations: DESTINATIONS.map((id) => ({ id, label: DESTINATION_LABELS[id] })),
       carriers: carrierOverview(),
+      rulesSite: { ...RULES_SITE },
       shownQuote: this.lastQuote ? { request: this.lastQuote.request, cheapest: this.lastQuote.cheapest } : null,
       ledger: { summary: this.ledgerSummary(), latest: this.ledger.list().slice(0, 20).map((entry) => this.presentEntry(entry)) },
     };

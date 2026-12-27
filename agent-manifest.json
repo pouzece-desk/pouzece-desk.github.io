@@ -16,6 +16,7 @@
         "What does a 1.2 kg parcel with 4,500 RSD cash on delivery to the buyer's address cost with each carrier?",
         "Which carriers can deliver a 3 kg box of 30 x 20 x 15 cm with 12,000 RSD cash on delivery to a parcel locker?",
         "Why is the cash-on-delivery fee different between carriers for a 25,000 RSD order? Show the sources.",
+        "How long does D Express keep a parcel nobody collects, and who pays if the buyer refuses it?",
         "Record a 0.8 kg parcel with 2,990 RSD cash on delivery to an address, with the cheapest carrier, under my order number 1042.",
         "How much money is still with carriers in my ledger?",
         "Book a courier pickup for tomorrow morning."
@@ -27,11 +28,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://pouzece-rules.github.io"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only."
+    "note": "Calls the partner sites in allowed_peers (Pouzece Rules, carriers' general terms) after the visitor agrees on a card."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
