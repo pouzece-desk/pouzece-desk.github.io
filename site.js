@@ -168,7 +168,10 @@ export class AssistantMount {
     const coversRead = CarrierTerms.coversRead(info);
     // defaultConsent() adds the card at once. The card has no role, and the stylesheet
     // hides the status line while it waits, so name the card and focus its title.
-    const answer = AssistantMount.defaultConsent(coversRead ? CarrierTerms.withReadNote(info) : info);
+    const answer = AssistantMount.defaultConsent(info);
+    if (coversRead) {
+      AssistantMount.noteReadOnCard();
+    }
     AssistantMount.focusConsentCard();
     const decision = await answer;
     if (coversRead) {
@@ -177,6 +180,25 @@ export class AssistantMount {
     // Answering the card removes its buttons, so focus may fall to the page body.
     AssistantMount.keepFocusInChat();
     return decision;
+  }
+
+  /**
+   * Say on the newest consent card, under the partner's host, that an allow also reads
+   * Pouzece Rules' published rules for the carrier-terms card. The card is the runtime's,
+   * drawn as the runtime draws it; the note goes into it rather than into the request, so
+   * the request keeps every one of the 140 characters the card shows of it.
+   */
+  static noteReadOnCard() {
+    const cards = document.querySelectorAll("#ns-msgs .ns-consent");
+    const card = cards[cards.length - 1];
+    const place = card ? card.querySelector(".ns-consent-sub") || card : null;
+    if (!place) {
+      return;
+    }
+    const note = document.createElement("div");
+    note.className = "ns-consent-read";
+    note.textContent = CarrierTerms.READ_NOTE;
+    place.append(note);
   }
 
   /**

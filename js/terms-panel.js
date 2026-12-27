@@ -60,20 +60,18 @@ function link(text, href) {
  */
 export class CarrierTerms {
   /**
-   * Pouzece Rules, as the runtime's consent card names it: by host, which is also how the
-   * runtime keys "Always allow". The partner network carrier_rules lives on this host.
+   * Pouzece Rules' host, as the runtime's consent card names the partner and keys
+   * "Always allow". The partner network carrier_rules lives on this host.
    */
-  static CONTACT = Object.freeze({
-    peerOrigin: new URL(RULES_SITE.link).host,
-    peerLabel: RULES_SITE.name,
-  });
+  static HOST = new URL(RULES_SITE.link).host;
 
   /**
-   * What the runtime's card for carrier_rules says first: that an allow also lets the page
-   * read the published rules for the card next to the chat. The question for carrier_rules
-   * follows it.
+   * What the runtime's card for carrier_rules says under Pouzece Rules' host: that an allow
+   * also lets the page read the published rules for the card next to the chat. It stays out
+   * of the request, so the card shows the question's first 140 characters, as the
+   * assistant's instructions say it does.
    */
-  static READ_NOTE = "Also reads its published carrier rules for the card next to the chat. Question: ";
+  static READ_NOTE = "Also reads its published carrier rules for the card next to the chat.";
 
   /**
    * :param options: {fetch, remembered}. fetch reads rules.json; the browser's fetch by
@@ -97,18 +95,7 @@ export class CarrierTerms {
    * :return: True for a partner-network contact on Pouzece Rules' host.
    */
   static coversRead(info) {
-    return Boolean(info) && info.kind === "network" && info.peerOrigin === CarrierTerms.CONTACT.peerOrigin;
-  }
-
-  /**
-   * The request that card shows: the read note first, so a long question cut short on the
-   * card never hides it.
-   *
-   * :param info: The runtime's request for Pouzece Rules' partner network.
-   * :return: A copy whose requestText starts with READ_NOTE.
-   */
-  static withReadNote(info) {
-    return { ...info, requestText: `${CarrierTerms.READ_NOTE}${info.requestText || ""}` };
+    return Boolean(info) && info.kind === "network" && info.peerOrigin === CarrierTerms.HOST;
   }
 
   /**
@@ -133,7 +120,7 @@ export class CarrierTerms {
     if (this.data || this.allowed) {
       return true;
     }
-    return typeof this.remembered === "function" && this.remembered(CarrierTerms.CONTACT.peerOrigin) === true;
+    return typeof this.remembered === "function" && this.remembered(CarrierTerms.HOST) === true;
   }
 
   /**

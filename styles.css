@@ -217,6 +217,8 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 #agent-app .ns-devtoggle:not(.on):hover, #agent-app .ns-modal-close:hover { background: transparent; }
 #agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
 #agent-app .ns-consent { background: #fffbeb; }
+/* The read note under the host on the card for Pouzece Rules (site.js noteReadOnCard): a sentence, so the card's own font, not the host's monospace. */
+#agent-app .ns-consent-read { margin-top: 3px; font-family: var(--font); color: var(--ink-2); }
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
 #agent-app .ns-msg { overflow-wrap: break-word; }
 #agent-app .ns-agents h3, #agent-app .ns-modal-card h5, #agent-app .ns-graph h3, #agent-app .ns-log h3 { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }

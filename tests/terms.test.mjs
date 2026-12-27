@@ -268,20 +268,36 @@ class TermsTest {
 
   /**
    * The page's consent hook shows the runtime's card for Pouzece Rules' partner network with
-   * the read note first and keeps its answer for the carrier-terms card; other cards pass
-   * through untouched. "Always allow" for the host is read from the runtime.
+   * the read note under the host and keeps its answer for the carrier-terms card. The request
+   * reaches the card as the runtime asked it, so a question of 140 characters shows whole.
+   * Other cards pass through untouched and get no note. "Always allow" for the host is read
+   * from the runtime.
    */
   static async testRuntimeCardForPouzeceRulesCoversTheRead() {
     const shown = [];
+    const hosts = [];
     let answer = "allow";
     const engine = {
       consent: new Map(),
       onActionConfirm: async () => false,
+      // As the runtime does, add the card to the chat at once, then wait for the answer.
       onConsent: async (info) => {
         shown.push(info);
+        const card = new StubElement("div");
+        const host = new StubElement("div");
+        host.textContent = info.peerOrigin;
+        const title = new StubElement("div");
+        title.textContent = `Contact ${info.peerLabel} on your behalf?`;
+        card.provide(".ns-consent-title", [title]);
+        card.provide(".ns-consent-sub", [host]);
+        hosts.push(host);
+        document.provide("#ns-msgs .ns-consent", [card]);
         return answer;
       },
     };
+    const notes = (host) => host.children.filter((node) => node.className === "ns-consent-read").map((node) => node.textContent);
+    const question = `Which carriers publish a storage period for parcels held at a parcel locker, and how many days does each of them keep a parcel there?`.padEnd(140, ".");
+    assert.equal(question.length, 140);
     const saved = { remembered: TERMS.remembered, allowed: TERMS.allowed, engine: AssistantMount.engine, review: AssistantMount.defaultReview, consent: AssistantMount.defaultConsent };
     try {
       TermsTest.chat();
@@ -289,9 +305,11 @@ class TermsTest {
       assert.equal(engine.onConsent, AssistantMount.consent);
       assert.equal(engine.onActionConfirm, AssistantMount.review);
       TERMS.allowed = false;
-      assert.equal(await AssistantMount.consent({ ...TermsTest.PARTNER_REQUEST }), "allow");
-      assert.equal(shown[0].requestText, "Also reads its published carrier rules for the card next to the chat. Question: What is D Express's storage period?");
-      assert.deepEqual({ ...shown[0], requestText: null }, { ...TermsTest.PARTNER_REQUEST, requestText: null });
+      assert.equal(await AssistantMount.consent({ ...TermsTest.PARTNER_REQUEST, requestText: question }), "allow");
+      assert.deepEqual(shown[0], { ...TermsTest.PARTNER_REQUEST, requestText: question }, "the card for Pouzece Rules does not show the request as the runtime asked it");
+      assert.equal(shown[0].requestText.slice(0, 140), question, "the card cuts the question short");
+      assert.deepEqual(notes(hosts[0]), ["Also reads its published carrier rules for the card next to the chat."]);
+      assert.equal(hosts[0].textContent, "pouzece-rules.github.io");
       assert.equal(TERMS.allowed, true);
       answer = "decline";
       assert.equal(await AssistantMount.consent({ ...TermsTest.PARTNER_REQUEST }), "decline");
@@ -306,6 +324,7 @@ class TermsTest {
       for (const info of other) {
         await AssistantMount.consent({ ...info });
         assert.deepEqual(shown.at(-1), info);
+        assert.deepEqual(notes(hosts.at(-1)), [], `the card for ${info.peerLabel} says it reads Pouzece Rules' rules`);
         assert.equal(TERMS.allowed, false);
       }
       assert.equal(TERMS.remembered("pouzece-rules.github.io"), false);
