@@ -39,7 +39,10 @@ class PartnerTest {
     const front = network.tools.find((tool) => tool.name === network.tools[0].name);
     assert.ok(front.tools.includes(PartnerTest.NETWORK_URL));
     assert.equal(network.link_labels[PartnerTest.NETWORK_URL], RULES_SITE.name);
-    assert.match(front.instructions, /ask carrier_rules in one short sentence/);
+    assert.match(front.instructions, /ask carrier_rules a short question naming carrier and topic/);
+    // partner_rules stays the template's text (spec: copy it unchanged), so the desk's own line
+    // says what this partner is: it reads published terms and books nothing.
+    assert.match(front.instructions, /it reads published terms, books nothing\./);
     assert.match(front.instructions, /\{partner_rules\}/);
     const rules = network.commondefs.replacement_strings.partner_rules;
     assert.match(rules, /^\s*Partner tools ask another site's assistant after the visitor agrees on a card/);

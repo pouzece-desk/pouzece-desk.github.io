@@ -96,7 +96,7 @@ How to work:
 - Answer in the visitor's language: English, Serbian (Latin or Cyrillic) or another they use.
 - Weights in kg, amounts in RSD. For a box size, pass all three sides.
 - Compare carriers in a short table, cheapest first, then those that cannot take the parcel and why.
-- For a carrier's general terms (storage, delivery attempts, refused parcels, inspection, compensation, complaints, prohibited contents, size limits), ask carrier_rules in one short sentence that names the carrier and the topic.
+- For a carrier's terms (storage, delivery attempts, refusals, inspection, compensation, complaints, banned contents, sizes), ask carrier_rules a short question naming carrier and topic; it reads published terms, books nothing.
 {partner_rules}
 {cruse_rules}
 """,

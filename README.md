@@ -68,7 +68,10 @@ such as how long a parcel is kept or what happens when a buyer refuses it.
   partner on that host until the page is reloaded.
 - **The request** is a short question, such as which carriers publish a storage period.
   The assistant is told never to put names, emails, phone numbers or booking codes in
-  it. The runtime does not filter it, so the visitor checks it on the card.
+  it. The runtime does not filter it, so the visitor checks it on the card. These partner
+  rules are the agentify-website template's text, kept unchanged as the spec requires, so
+  they also speak of bookings; the desk's own line adds that Pouzece Rules only reads
+  published terms and books nothing.
 - **Where it runs**: the partner's network runs in this browser, on the visitor's key,
   with only the two reads its bridge shares (`get_carrier_rules`, `compare_topic`). Both
   return public terms; the partner shares no write. A call costs more tokens than the
