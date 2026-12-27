@@ -255,6 +255,7 @@ export function quoteCarrier(carrier, request) {
     status: "priced",
     reason: null,
     notes: [],
+    surcharges: [],
     sources: [],
   };
   const weight = chargeableWeight(request.weightKg, request.dimsCm, carrier.volumetric);
@@ -316,8 +317,9 @@ export function quoteCarrier(carrier, request) {
   }
   line.totalPara = line.shippingPara + line.codFeePara + line.payoutFeePara;
   line.vatNote = carrier.vat ? carrier.vat.note : null;
+  // Surcharges the total leaves out, kept apart from the notes so a page can fold them.
   for (const surcharge of carrier.surcharges || []) {
-    line.notes.push(`Not included, may apply: ${surcharge.label_en} (${surcharge.rule}).`);
+    line.surcharges.push({ label: surcharge.label_en, rule: surcharge.rule, source: surcharge.source || null, quote: surcharge.quote || null });
   }
   return line;
 }

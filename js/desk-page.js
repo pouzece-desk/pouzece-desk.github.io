@@ -38,6 +38,22 @@ function el(tag, className, text) {
 }
 
 /**
+ * Create a table cell that carries its column name, so a narrow screen can show each row
+ * as a card with the name next to the value.
+ *
+ * :param tag: Tag name, "td".
+ * :param className: Class names, or "".
+ * :param text: Text content, or undefined.
+ * :param label: The column name.
+ * :return: The cell.
+ */
+function cell(tag, className, text, label) {
+  const node = el(tag, className, text);
+  node.dataset.label = label;
+  return node;
+}
+
+/**
  * Remove every child of an element.
  *
  * :param node: The element to empty.
@@ -445,27 +461,68 @@ export class DeskPage {
       }
       item.append(notes);
     }
-    const sources = el("p", "result-sources");
-    const seen = new Set();
-    sources.append(el("span", "", "Source: "));
-    for (const source of line.sources) {
-      if (!source.url || seen.has(source.url)) {
-        continue;
-      }
-      seen.add(source.url);
-      const link = el("a", "", `${source.title}${source.documentDate ? ` (${source.documentDate})` : ""}`);
-      link.href = source.url;
-      link.rel = "noopener";
-      link.target = "_blank";
-      sources.append(link);
+    if (line.surchargesNotIncluded && line.surchargesNotIncluded.length) {
+      item.append(this.renderSurcharges(line.surchargesNotIncluded));
     }
-    item.append(sources);
+    item.append(this.renderLineSources(line.sources));
     const record = el("button", "btn btn--ghost record-open", "Record in ledger");
     record.type = "button";
     record.dataset.carrier = line.carrierId;
     record.dataset.total = String(line.totalPara);
     item.append(record);
     return item;
+  }
+
+  /**
+   * Fold the surcharges a total leaves out under one line, so the price stays readable.
+   *
+   * :param surcharges: The line's surchargesNotIncluded.
+   * :return: The details element.
+   */
+  renderSurcharges(surcharges) {
+    const box = el("details", "surcharges");
+    const count = surcharges.length;
+    box.append(el("summary", "", `${count} surcharge${count === 1 ? "" : "s"} not included`));
+    const list = el("ul", "surcharges-list");
+    for (const surcharge of surcharges) {
+      const entry = el("li", "");
+      entry.append(el("span", "surcharge-label", surcharge.label), el("span", "surcharge-rule", surcharge.rule));
+      list.append(entry);
+    }
+    box.append(list);
+    return box;
+  }
+
+  /**
+   * List the documents a line's numbers come from, one per row, with the date apart.
+   *
+   * :param sources: The line's sources.
+   * :return: The element.
+   */
+  renderLineSources(sources) {
+    const box = el("div", "result-sources");
+    box.append(el("p", "result-sources-label", sources.length > 1 ? "Sources" : "Source"));
+    const list = el("ul", "result-sources-list");
+    const seen = new Set();
+    for (const source of sources) {
+      if (!source.url || seen.has(source.url)) {
+        continue;
+      }
+      seen.add(source.url);
+      const entry = el("li", "");
+      const link = el("a", "", source.title);
+      link.href = source.url;
+      link.rel = "noopener";
+      link.target = "_blank";
+      link.title = source.title;
+      entry.append(link);
+      if (source.documentDate) {
+        entry.append(el("span", "num", source.documentDate));
+      }
+      list.append(entry);
+    }
+    box.append(list);
+    return box;
   }
 
   /** Render the ledger summary and rows. */
@@ -493,10 +550,12 @@ export class DeskPage {
     }
     for (const entry of entries) {
       const row = el("tr", `status--${entry.status}`);
-      row.append(el("td", "mono", entry.id), el("td", "", entry.reference), el("td", "", entry.carrierName));
-      row.append(el("td", "num", rsd(entry.codPara)), el("td", "num", rsd(entry.totalPara)));
-      const status = el("td", "");
-      status.append(el("span", `pill pill--${entry.status}`, entry.status === "paid_out" ? "Paid out" : entry.status === "returned" ? "Returned" : "Awaiting"));
+      row.append(cell("td", "mono", entry.id, "Entry"), cell("td", "", entry.reference, "Your reference"), cell("td", "", entry.carrierName, "Carrier"));
+      row.append(cell("td", "num", rsd(entry.codPara), "Cash on delivery"), cell("td", "num", rsd(entry.totalPara), "Charges"));
+      const status = cell("td", "", undefined, "Status");
+      // Paid out is where every entry should end, so only the other two get a pill.
+      const statusLabel = entry.status === "paid_out" ? "Paid out" : entry.status === "returned" ? "Returned" : "Awaiting";
+      status.append(entry.status === "paid_out" ? el("span", "status-plain", statusLabel) : el("span", `pill pill--${entry.status}`, statusLabel));
       row.append(status);
       const actions = el("td", "row-actions");
       if (entry.status === "awaiting") {
@@ -537,14 +596,14 @@ export class DeskPage {
           continue;
         }
         const row = el("tr", "");
-        row.append(el("td", "", carrier.name));
-        const titleCell = el("td", "");
+        row.append(cell("td", "source-carrier", carrier.name, "Carrier"));
+        const titleCell = cell("td", "", undefined, "Document");
         const link = el("a", "", source.title);
         link.href = source.url;
         link.rel = "noopener";
         link.target = "_blank";
         titleCell.append(link);
-        row.append(titleCell, el("td", "", source.publisher), el("td", "num", source.documentDate || "Not stated"));
+        row.append(titleCell, cell("td", "", source.publisher, "Published by"), cell("td", "num", source.documentDate || "Not stated", "Document date"));
         body.append(row);
       }
     }

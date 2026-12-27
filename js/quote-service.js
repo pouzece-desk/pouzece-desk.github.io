@@ -66,6 +66,7 @@ export function presentLine(line, codPara) {
     payoutFeeRule: line.payoutFeeRule || null,
     total: rsd(line.totalPara),
     totalPara: line.totalPara,
+    surchargesNotIncluded: line.surcharges.map((item) => ({ label: item.label, rule: item.rule, quote: item.quote, ...describeSource(item.source) })),
     youKeepIfYouPayAllFees: codPara > 0 ? rsd(codPara - line.totalPara) : null,
     vat: line.vatNote,
     sources: line.sources.map((item) => ({ what: item.what, quote: item.quote, ...describeSource(item.source) })),

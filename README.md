@@ -1,5 +1,150 @@
 # Pouzece Desk
 
-Work in progress. An open agentic website for small online sellers in Serbia: it answers
-cash-on-delivery (pouzece) shipping questions from carriers' published price lists and
-rules, with a link to the source of every number.
+An open agentic website for small online sellers in Serbia. Most orders there are paid in
+cash to the courier (pouzeće), and shipping, the cash-on-delivery fee and the fee for paying
+the collected money to the seller's account add up differently at every carrier. The desk
+compares five carriers for one parcel from the price lists they file with the regulator,
+with a link to the source of every number, and keeps a ledger of the money still with
+carriers.
+
+The page works on its own, without an AI key. The assistant in the page does the same with
+the same rules, and asks a second site, [Pouzece Rules](https://pouzece-rules.github.io/),
+what a carrier's general terms say.
+
+## What it is
+
+- **The page** (`index.html`): a calculator (weight, cash-on-delivery amount, address,
+  parcel locker or post office, optional box size) that lists every carrier cheapest first,
+  with shipping, the cash-on-delivery fee, the payout fee, what the seller keeps, the
+  surcharges the total leaves out, and the source documents. Carriers that cannot take the
+  parcel say why. A ledger records parcels in this browser only: entries cannot be deleted,
+  only marked paid out or returned, and export to CSV. A sources table lists every document.
+- **The assistant**: a chat in the page that runs in the visitor's browser on the visitor's
+  own LLM key (BYOK). It answers only from the site's actions, never from the model's own
+  knowledge, and the browser asks the visitor to confirm before anything is written to the
+  ledger. The visitor's messages and the page data the assistant reads go to the LLM
+  provider the visitor picks in the settings. Nothing goes to the carriers.
+- **Data**: `data/carriers.json` is the source of truth: Post Express (Pošta Srbije),
+  D Express, City Express, AKS Express Kurir and BEX Express. Every price, fee and limit has
+  a verbatim quote and its source: the carrier's price list in the regulator's public
+  register (RATEL, ceneusluga.rs) or the carrier's own website. A carrier without a public
+  document for something is shown as "No published data", never guessed.
+
+### The agent network
+
+Network `pouzece_desk`, front agent `pouzece_desk_assistant`, default model
+`alibaba/qwen3.8-flash` on hosted Otari (the visitor can pick another provider and model).
+
+| Action | Effect | What it does |
+| --- | --- | --- |
+| `get_desk_state` | read | Today's date, the carriers and what each publishes, the date prices were retrieved, the comparison on the page and the ledger totals and latest entries. |
+| `quote_parcel` | read | Prices one parcel with every carrier, with each rule and its source document, and the carriers that cannot take it and why. Changes nothing. |
+| `show_quote_on_page` | write | Fills the page's calculator with the same parcel and shows the comparison there. |
+| `record_parcel` | irreversible | Records one parcel in the ledger, under the seller's own reference. The page's own dialog shows the details and runs the page's own check first. |
+| `close_ledger_entry` | irreversible | Marks an awaiting entry as paid out or returned, after the visitor confirms. |
+
+The assistant cannot create shipments or labels, book pickups, track parcels, contact
+carriers or buyers, handle money, or give contract prices, and says so.
+
+### Other agent sites
+
+The network URL is `<site>/pouzece_desk`. Other agent sites can run it from their own chat
+after their visitor agrees on a consent card. Its bridge (`bridge/bridge-actions.js`)
+shares two reads with every site, since both return only public prices: `get_desk_state`
+without the ledger, and `quote_parcel`. The ledger and the writes stay on this page.
+
+## Linked site
+
+The desk calls one partner site, Pouzece Rules, for what a carrier's general terms say,
+such as how long a parcel is kept or what happens when a buyer refuses it.
+
+- **Partner network**: `https://pouzece-rules.github.io/carrier_rules`, listed in
+  `allowed_peers` in `agent-manifest.json` and labelled "Pouzece Rules" in
+  `pouzece_desk.hocon`. `peer_policy.mode` is `closed`, so no other site is called.
+- **The consent card** comes before any contact. It shows the label, the partner's host
+  and the first 140 characters of the request. **Always allow** skips the card for every
+  partner on that host until the page is reloaded.
+- **The request** is a short question, such as which carriers publish a storage period.
+  The assistant is told never to put names, emails, phone numbers or booking codes in
+  it. The runtime does not filter it, so the visitor checks it on the card.
+- **Where it runs**: the partner's network runs in this browser, on the visitor's key,
+  with only the two reads its bridge shares (`get_carrier_rules`, `compare_topic`). Both
+  return public terms; the partner shares no write. A call costs more tokens than the
+  card's estimate, since the partner's own assistant also reads and answers.
+- **Two linked sites on one machine**: open them under different host names, so the
+  runtime's key cookie of one does not reach the other. Point the desk at the local
+  partner (`http://localhost:8482/carrier_rules` in `pouzece_desk.hocon` and
+  `http://localhost:8482` in `allowed_peers`), rebuild, then serve:
+
+      node skills/agentify-website/scripts/serve_site.mjs /path/to/pouzece-desk --port 8480 --open-as 127.0.0.1
+      node skills/agentify-website/scripts/serve_site.mjs /path/to/pouzece-rules --port 8482 --open-as localhost
+      node skills/agentify-website/scripts/check_partner.mjs http://localhost:8482/carrier_rules --origin http://127.0.0.1:8480
+
+## Build
+
+You need Node.js 22 or newer and a checkout of
+[cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web).
+
+    AGENTIC_WEB_DIR=/path/to/agentic-web node scripts/build.mjs          # writes everything
+    AGENTIC_WEB_DIR=/path/to/agentic-web node scripts/build.mjs --check  # the same, and fails on any problem
+
+`scripts/build-data.mjs` checks `data/carriers.json` and writes `data/carriers.js`. Then the
+agentify-website build turns `pouzece_desk.hocon` into `pouzece_desk.network.json` and
+writes `agent-mcp.json`, `.well-known/nsdeploy*.json`, `bridge/action-bridge.html` and
+`bridge/agent-manifest.json`. Do not edit those files, or `data/carriers.js`, by hand.
+
+## Check it
+
+    node --test tests/
+
+The tests use the real runtime and the real page code with a scripted model, and call no
+LLM: pricing, the ledger, the page's own forms, each action, the confirmation dialogs and
+the partner link.
+
+To check the data against the documents as published today:
+
+    node scripts/verify-sources.mjs
+
+It downloads every source, compares its SHA-256 with the one recorded and checks that every
+quote is still in the document's text. It needs pdftotext (poppler-utils); `scripts/ca`
+holds the intermediate certificate the regulator's register does not send.
+
+## Run it locally
+
+From the root of the agentic-web checkout:
+
+    node skills/agentify-website/scripts/serve_site.mjs /path/to/pouzece-desk --port 8080
+
+Then open http://127.0.0.1:8080/. The calculator, the ledger and the sources work without
+a key. For the assistant, enter your own key under AI model settings. On a local host name
+the runtime also keeps the key in a cookie any local site can read, so use a key with a low
+spending limit, and afterwards delete the saved setup and close the tab.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html`, `styles.css`, `favicon.svg` | The page |
+| `js/` | Pricing, quotes, ledger, formatting and the page object |
+| `site.js` | Mounts the assistant and its confirmation dialogs |
+| `site-actions.js` | The page's actions for the assistant |
+| `pouzece_desk.hocon` | The agent network; `pouzece_desk.network.json` is built from it |
+| `agent-manifest.json`, `links.json` | Discovery, partners and linking |
+| `bridge/` | What other agent sites may call |
+| `data/carriers.json` | The data; `data/carriers.js` is built from it |
+| `scripts/` | Build and source check |
+| `tests/` | The tests |
+| `runtime/` | The agentic-web browser runtime, unmodified |
+
+## Limits
+
+- Published prices only: contract prices, promotions and surcharges a carrier does not
+  publish can differ. Every quote says so and gives the date prices were retrieved.
+- The ledger lives in this browser's storage. Another browser or a cleared storage starts
+  empty; export to CSV to keep a copy.
+- The desk sends nothing to carriers and creates no shipments.
+
+## License
+
+MIT (see `LICENSE`). The files in `runtime/` are an unmodified copy of the agentic-web
+browser runtime under the Apache License 2.0 (see `NOTICE` and `runtime/LICENSE.txt`).
