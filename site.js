@@ -2,7 +2,7 @@
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
 import { App } from "./js/desk-page.js";
-import { TERMS } from "./js/terms-panel.js";
+import { CarrierTerms, TERMS } from "./js/terms-panel.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -106,9 +106,9 @@ export class AssistantMount {
     engine.onActionConfirm = AssistantMount.review;
     AssistantMount.defaultConsent = engine.onConsent;
     engine.onConsent = AssistantMount.consent;
-    // The carrier-terms card reads Pouzece Rules only after the runtime's consent card,
-    // which also remembers "Always allow" for that origin.
-    TERMS.ask = (contact) => engine.requestConsent(contact);
+    // The carrier-terms card reads Pouzece Rules only after the visitor allowed Pouzece Rules
+    // on the runtime's consent card (see consent), or chose "Always allow" for its host there.
+    TERMS.remembered = (host) => engine.consent.get(host) === "always";
   }
 
   /**
@@ -155,18 +155,25 @@ export class AssistantMount {
 
   /**
    * Ask the visitor, with the runtime's consent card, whether to contact a partner site.
-   * Focus the card while it waits, then put focus back in the chat.
+   * Focus the card while it waits, then put focus back in the chat. The card for Pouzece
+   * Rules' partner network also asks to read its published rules for the carrier-terms card,
+   * and its answer is the one that card goes by: one card, shown while the message's clock
+   * is stopped, never a second one of the page's own while the assistant's time runs.
    *
    * :param info: What the card shows, such as the partner's label and host and the request.
    * :return: The card's answer, unchanged: "allow", "always" or "decline". The runtime
    *   declines the call when this returns anything else.
    */
   static async consent(info) {
+    const coversRead = CarrierTerms.coversRead(info);
     // defaultConsent() adds the card at once. The card has no role, and the stylesheet
     // hides the status line while it waits, so name the card and focus its title.
-    const answer = AssistantMount.defaultConsent(info);
+    const answer = AssistantMount.defaultConsent(coversRead ? CarrierTerms.withReadNote(info) : info);
     AssistantMount.focusConsentCard();
     const decision = await answer;
+    if (coversRead) {
+      TERMS.answered(decision);
+    }
     // Answering the card removes its buttons, so focus may fall to the page body.
     AssistantMount.keepFocusInChat();
     return decision;

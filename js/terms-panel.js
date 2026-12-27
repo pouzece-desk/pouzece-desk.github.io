@@ -60,43 +60,80 @@ function link(text, href) {
  */
 export class CarrierTerms {
   /**
-   * What the consent card names before the page reads Pouzece Rules: its host, its name and
-   * why the page contacts it. The runtime names a partner by host too, so "Always allow"
-   * given for carrier_rules also covers this read, and the other way round.
+   * Pouzece Rules, as the runtime's consent card names it: by host, which is also how the
+   * runtime keys "Always allow". The partner network carrier_rules lives on this host.
    */
   static CONTACT = Object.freeze({
     peerOrigin: new URL(RULES_SITE.link).host,
     peerLabel: RULES_SITE.name,
-    requestText: "Read its published carrier rules (data/rules.json) to show the exact wording in the card next to the chat.",
   });
 
   /**
-   * :param options: {fetch, ask}. fetch reads rules.json; the browser's fetch by default.
-   *   ask(contact) asks the visitor whether the page may contact Pouzece Rules and answers
-   *   "allow" or anything else; site.js sets it to the runtime's consent card. With no ask,
-   *   the page never contacts Pouzece Rules.
+   * What the runtime's card for carrier_rules says first: that an allow also lets the page
+   * read the published rules for the card next to the chat. The question for carrier_rules
+   * follows it.
+   */
+  static READ_NOTE = "Also reads its published carrier rules for the card next to the chat. Question: ";
+
+  /**
+   * :param options: {fetch, remembered}. fetch reads rules.json; the browser's fetch by
+   *   default. remembered(host) tells whether the visitor chose "Always allow" for a host on
+   *   the runtime's consent card; site.js reads it from the runtime. Without it, only an
+   *   answer passed to answered() opens the contact.
    */
   constructor(options = {}) {
     this.fetch = options.fetch || ((...args) => globalThis.fetch(...args));
-    this.ask = options.ask || null;
+    this.remembered = options.remembered || null;
+    this.allowed = false;
     this.data = null;
     this.shown = null;
   }
 
   /**
-   * Whether the page may read Pouzece Rules now. Data already read on this page needs no new
-   * contact, so it needs no new answer; otherwise the visitor answers the consent card first.
+   * Whether a consent card of the runtime is the one for Pouzece Rules' partner network, the
+   * card whose answer also covers reading rules.json.
    *
-   * :return: True when the data is in hand or the visitor allowed the contact.
+   * :param info: The card's request, as the runtime passes it to its consent hook.
+   * :return: True for a partner-network contact on Pouzece Rules' host.
    */
-  async mayRead() {
-    if (this.data) {
+  static coversRead(info) {
+    return Boolean(info) && info.kind === "network" && info.peerOrigin === CarrierTerms.CONTACT.peerOrigin;
+  }
+
+  /**
+   * The request that card shows: the read note first, so a long question cut short on the
+   * card never hides it.
+   *
+   * :param info: The runtime's request for Pouzece Rules' partner network.
+   * :return: A copy whose requestText starts with READ_NOTE.
+   */
+  static withReadNote(info) {
+    return { ...info, requestText: `${CarrierTerms.READ_NOTE}${info.requestText || ""}` };
+  }
+
+  /**
+   * Keep the visitor's answer on the runtime's card for Pouzece Rules. The card is the one the
+   * runtime shows during the message, with the message's clock stopped, so the page asks
+   * nothing of its own while the assistant waits.
+   *
+   * :param decision: The card's answer: "allow" or "always" open the read, anything else
+   *   closes it.
+   */
+  answered(decision) {
+    this.allowed = decision === "allow" || decision === "always";
+  }
+
+  /**
+   * Whether the page may read Pouzece Rules now: data already read needs no new contact; else
+   * the visitor allowed Pouzece Rules on the runtime's card, now or with "Always allow".
+   *
+   * :return: True when the data is in hand or the contact is allowed.
+   */
+  mayRead() {
+    if (this.data || this.allowed) {
       return true;
     }
-    if (typeof this.ask !== "function") {
-      return false;
-    }
-    return (await this.ask({ ...CarrierTerms.CONTACT })) === "allow";
+    return typeof this.remembered === "function" && this.remembered(CarrierTerms.CONTACT.peerOrigin) === true;
   }
 
   /**
@@ -124,7 +161,9 @@ export class CarrierTerms {
         return response.json();
       });
       this.data.catch(() => {
+        // A contact that did not give the data: the next one needs a new answer.
         this.data = null;
+        this.allowed = false;
       });
     }
     return this.data;
@@ -178,16 +217,16 @@ export class CarrierTerms {
    *
    * :param args: {carrierId, topic}.
    * :return: {ok: true, shownOnPage, carrier, topic, published, short, answer, articles, documents, ruleUrl}
-   *   or {ok: false, reason, ruleUrl}, also when the visitor declines the contact.
+   *   or {ok: false, reason, ruleUrl}, also when the visitor has not allowed the contact.
    */
   async show(args) {
     const ruleUrl = CarrierTerms.ruleUrl(args.carrierId, args.topic);
-    // The page contacts another origin only after the visitor allows it (spec §3.2).
-    // Declined, the card stays as it was and nothing is read.
-    if (!(await this.mayRead())) {
+    // The page contacts another origin only after the visitor allows it (spec §3.2), on the
+    // runtime's card for carrier_rules. Not allowed, the card stays as it was and nothing is read.
+    if (!this.mayRead()) {
       return {
         ok: false,
-        reason: `The visitor did not allow reading ${RULES_SITE.name}, so the card next to the chat does not show the wording. Answer from carrier_rules' reply and give the rule's link.`,
+        reason: `The visitor has not allowed contacting ${RULES_SITE.name} on the card for carrier_rules, so the card next to the chat does not show the wording. Answer from carrier_rules' reply and give the rule's link.`,
         ruleUrl,
       };
     }

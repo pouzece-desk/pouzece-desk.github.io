@@ -103,10 +103,15 @@ test("a full quote line adds shipping and the cash-on-delivery fee, with sources
   assert.ok(line.notes.some((note) => /paying the collected money/.test(note)));
 });
 
-test("cash on delivery above the published maximum is refused with the limit", () => {
+test("cash on delivery above the published maximum is refused with the limit, written like the amounts next to it", () => {
   const line = quoteCarrier(carrier(), request({ codRsd: 200001 }));
   assert.equal(line.status, "not_allowed");
-  assert.match(line.reason, /200000/);
+  assert.equal(line.reason, "Cash on delivery is limited to 200,000 RSD.");
+  // The parcel locker's own limit, as D Express publishes one, beside 250,000 RSD asked.
+  const locker = carrier({ cod: { ...carrier().cod, max_cod_rsd: null }, parcel_locker: { ...carrier().parcel_locker, max_cod_rsd: 200000 } });
+  const refused = quoteCarrier(locker, request({ destination: "parcel_locker", codRsd: 250000 }));
+  assert.equal(refused.status, "not_allowed");
+  assert.equal(refused.reason, "Cash on delivery to a parcel locker is limited to 200,000 RSD.");
 });
 
 test("ranking puts the cheapest priced carrier first and the others after it", () => {
@@ -135,7 +140,7 @@ test("cash-on-delivery fees alone: lowest first, the same as in a quote, limits 
   assert.deepEqual(delta.sources, quoted.sources.filter((item) => item.what !== "shipping"));
   const over = codFeesAll([carrier()], { codRsd: 200001 });
   assert.equal(over.lines[0].status, "not_allowed");
-  assert.match(over.lines[0].reason, /200000/);
+  assert.equal(over.lines[0].reason, "Cash on delivery is limited to 200,000 RSD.");
   for (const codRsd of [0, -1, 1000001, "x", 1.005]) {
     const refused = codFeesAll([carrier()], { codRsd });
     assert.equal(refused.ok, false, String(codRsd));
@@ -198,4 +203,13 @@ test("a fee rule in words writes its amounts like the amounts next to it", () =>
   assert.equal(feeFor(tiered, toPara(6000)).rule, "minimum 1,000 RSD");
   assert.equal(feeFor({ type: "fixed", fixed_rsd: 1250 }, 0).rule, "1,250 RSD fixed");
   assert.equal(feeFor({ type: "percent_with_min", percent: 2, min_rsd: 1500 }, toPara(1000)).rule, "minimum 1,500 RSD (2% would be less)");
+});
+
+test("a shipping rule above the last band writes its base price and price per kg like the amounts next to it", () => {
+  // Amounts of four digits, so the page's formatter and a raw number read differently.
+  const service = { ...carrier().services[0], over_max: { from_kg: 20, to_kg: 50, per_kg_rsd: 1250, quote: "e" } };
+  const price = servicePrice(service, 22.4);
+  assert.equal(price.para, toPara(1100 + 3 * 1250));
+  assert.equal(price.rule, "1,100 RSD up to 20 kg + 3 kg x 1,250 RSD");
+  assert.equal(servicePrice(carrier().services[0], 2.5).rule, "up to 20 kg");
 });

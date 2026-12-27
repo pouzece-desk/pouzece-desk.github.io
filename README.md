@@ -47,7 +47,7 @@ Network `pouzece_desk`, front agent `pouzece_desk_assistant`, default model
 | `quote_parcel` | read | Prices one parcel with every carrier, with each rule and its source document, and the carriers that cannot take it and why. Changes nothing. |
 | `cod_fees` | read | Gives every carrier's cash-on-delivery fee and payout fee on one amount, lowest first, with each rule and its source document. These fees depend on the amount alone, so it takes no weight or destination: asked only for a cash-on-delivery fee, a model otherwise filled `quote_parcel`'s required weight with a figure the visitor never gave. Changes nothing. |
 | `show_quote_on_page` | write | Fills the page's calculator with the same parcel and shows the comparison there. |
-| `show_carrier_terms` | write | Shows one carrier's rule from Pouzece Rules' open data (`data/rules.json`) in the card next to the chat: the summary and the exact wording from the carrier's documents, with the article and links (`js/terms-panel.js`). Before its first read of Pouzece Rules on the page it asks the visitor on the runtime's consent card; declined, the card stays closed and nothing is read. Returns the summary, articles, documents and the rule's link, never the wording. |
+| `show_carrier_terms` | write | Shows one carrier's rule from Pouzece Rules' open data (`data/rules.json`) in the card next to the chat: the summary and the exact wording from the carrier's documents, with the article and links (`js/terms-panel.js`). It reads Pouzece Rules only after the visitor allowed Pouzece Rules on the runtime's consent card for `carrier_rules`, which says first that an allow also reads the published rules for this card (or chose Always allow for its host): one card, shown while the message's clock is stopped, and no second card of the page's own. Not allowed, the card stays closed, nothing is read, and the result tells the assistant to answer from `carrier_rules`' reply with the rule's link. Returns the summary, articles, documents and the rule's link, never the wording. |
 | `record_parcel` | irreversible | Records one parcel in the ledger, under the seller's own reference. The page's own dialog shows the details and runs the page's own check first. |
 | `close_ledger_entry` | irreversible | Marks an awaiting entry as paid out or returned, after the visitor confirms. |
 
@@ -79,10 +79,13 @@ such as how long a parcel is kept or what happens when a buyer refuses it.
 - **The consent card** comes before any contact. It shows the label, the partner's host
   and the first 140 characters of the request. **Always allow** skips the card for every
   partner on that host until the page is reloaded. The carrier-terms card's read of
-  `data/rules.json` is a contact too, so it asks on the same card first, with its purpose
-  as the request, and shares **Always allow** with the partner network, both keyed by the
-  host `pouzece-rules.github.io` (`CarrierTerms.CONTACT` in `js/terms-panel.js`, wired in
-  `site.js` `AssistantMount.wire`).
+  `data/rules.json` is a contact too, so the card for the partner network asks for it: its
+  request starts with "Also reads its published carrier rules for the card next to the
+  chat", then the question, and its answer is the one the carrier-terms card goes by; an
+  **Always allow** for the host `pouzece-rules.github.io` covers both (`CarrierTerms` in
+  `js/terms-panel.js`, `AssistantMount.consent` and `AssistantMount.wire` in `site.js`). The
+  page shows no card of its own: the runtime's card stops the message's 90-second clock
+  while the visitor reads it, and a card of the page's own would not.
 - **The request** is a short question, such as which carriers publish a storage period.
   The assistant is told never to put names, emails, phone numbers or booking codes in
   it. The runtime does not filter it, so the visitor checks it on the card. These partner

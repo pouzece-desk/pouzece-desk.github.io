@@ -289,7 +289,7 @@ function lockerCheck(carrier, request, kg) {
     }
   }
   if (locker.max_cod_rsd && request.codRsd > locker.max_cod_rsd) {
-    return { ok: false, status: "not_allowed", reason: `Cash on delivery to a parcel locker is limited to ${locker.max_cod_rsd} RSD.` };
+    return { ok: false, status: "not_allowed", reason: `Cash on delivery to a parcel locker is limited to ${money(locker.max_cod_rsd)}.` };
   }
   return { ok: true, notes, kg };
 }
@@ -306,7 +306,7 @@ function codRefusal(carrier, codRsd) {
     return { status: "not_allowed", reason: "No published cash-on-delivery service." };
   }
   if (carrier.cod.max_cod_rsd && codRsd > carrier.cod.max_cod_rsd) {
-    return { status: "not_allowed", reason: `Cash on delivery is limited to ${carrier.cod.max_cod_rsd} RSD.` };
+    return { status: "not_allowed", reason: `Cash on delivery is limited to ${money(carrier.cod.max_cod_rsd)}.` };
   }
   return null;
 }
