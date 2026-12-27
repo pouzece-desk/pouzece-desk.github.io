@@ -203,6 +203,21 @@ export function fittingCompartment(dimsCm, boxes) {
 }
 
 /**
+ * How a number was taken from its document: the verbatim quote, the page, and whether it
+ * was read by eye because the document's text layer does not hold it as text.
+ *
+ * :param item: A band, fee or surcharge from carriers.json.
+ * :return: {quote, page, verifiedVisually}.
+ */
+export function evidence(item) {
+  return {
+    quote: item && item.quote ? item.quote : null,
+    page: item && item.page ? item.page : null,
+    verifiedVisually: Boolean(item && item.verified_visually),
+  };
+}
+
+/**
  * Check whether a carrier can take this parcel to a parcel locker, from its published rules.
  *
  * :param carrier: A carrier from carriers.json.
@@ -294,7 +309,7 @@ export function quoteCarrier(carrier, request) {
   line.serviceLabel = service.label_en;
   line.shippingPara = price.para;
   line.shippingRule = price.rule;
-  line.sources.push({ what: "shipping", source: service.source, quote: price.over ? price.over.quote : price.band.quote });
+  line.sources.push({ what: "shipping", source: service.source, ...evidence(price.over || price.band) });
   line.codFeePara = 0;
   line.payoutFeePara = 0;
   const codPara = toPara(request.codRsd);
@@ -302,12 +317,12 @@ export function quoteCarrier(carrier, request) {
     const cod = feeFor(carrier.cod.fee, codPara);
     line.codFeePara = cod.para;
     line.codFeeRule = cod.rule;
-    line.sources.push({ what: "cod_fee", source: carrier.cod.source, quote: carrier.cod.fee.quote || null });
+    line.sources.push({ what: "cod_fee", source: carrier.cod.source, ...evidence(carrier.cod.fee) });
     if (carrier.cod.payout_fee) {
       const payout = feeFor(carrier.cod.payout_fee, codPara);
       line.payoutFeePara = payout.para;
       line.payoutFeeRule = payout.rule;
-      line.sources.push({ what: "payout_fee", source: carrier.cod.payout_fee.source || carrier.cod.source, quote: carrier.cod.payout_fee.quote || null });
+      line.sources.push({ what: "payout_fee", source: carrier.cod.payout_fee.source || carrier.cod.source, ...evidence(carrier.cod.payout_fee) });
       if (carrier.cod.payout_fee.payer) {
         line.notes.push(`Payout fee is paid by: ${carrier.cod.payout_fee.payer}, per the carrier's terms.`);
       }
@@ -319,7 +334,7 @@ export function quoteCarrier(carrier, request) {
   line.vatNote = carrier.vat ? carrier.vat.note : null;
   // Surcharges the total leaves out, kept apart from the notes so a page can fold them.
   for (const surcharge of carrier.surcharges || []) {
-    line.surcharges.push({ label: surcharge.label_en, rule: surcharge.rule, source: surcharge.source || null, quote: surcharge.quote || null });
+    line.surcharges.push({ label: surcharge.label_en, rule: surcharge.rule, source: surcharge.source || null, ...evidence(surcharge) });
   }
   return line;
 }

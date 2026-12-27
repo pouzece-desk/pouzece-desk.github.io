@@ -11,6 +11,8 @@ The page works on its own, without an AI key. The assistant in the page does the
 the same rules, and asks a second site, [Pouzece Rules](https://pouzece-rules.github.io/),
 what a carrier's general terms say.
 
+Live site: https://pouzece-desk.github.io/
+
 ## What it is
 
 - **The page** (`index.html`): a calculator (weight, cash-on-delivery amount, address,
@@ -48,7 +50,7 @@ carriers or buyers, handle money, or give contract prices, and says so.
 
 ### Other agent sites
 
-The network URL is `<site>/pouzece_desk`. Other agent sites can run it from their own chat
+The network URL is `https://pouzece-desk.github.io/pouzece_desk`. Other agent sites can run it from their own chat
 after their visitor agrees on a consent card. Its bridge (`bridge/bridge-actions.js`)
 shares two reads with every site, since both return only public prices: `get_desk_state`
 without the ledger, and `quote_parcel`. The ledger and the writes stay on this page.
