@@ -25,6 +25,14 @@ export const SOURCES = Object.freeze({
     "sha256": "61b572c792cc67628b4904c60b5a570645e59a501844494217de0d936fe33200",
     "kind": "pdf-scan"
   },
+  "posta_ou_upu": {
+    "title": "Општи услови за обављање универзалне поштанске услуге",
+    "publisher": "Пошта Србије д.о.о. (filed with RATEL, ceneusluga.rs)",
+    "url": "https://ceneusluga.rs/operator/pricelist/JPO_UPU_OU.pdf",
+    "doc_date": null,
+    "sha256": "fcf4068327d18f91010b6dcc5fe5aae904a95637e730b1d079891d63a8ea5b97",
+    "kind": "pdf-scan"
+  },
   "posta_payment": {
     "title": "Финансијске услуге, унутрашњи саобраћај, платни промет становништво: Цене уплата налогом за уплату",
     "publisher": "Пошта Србије (posta.rs)",
@@ -285,7 +293,7 @@ export const CARRIERS = Object.freeze([
         "max_kg": 31.5,
         "max_kg_quote": "Највећа маса пакета је 31,5 килограма.",
         "max_kg_source": "posta_ou",
-        "notes_en": "Weight price of the COD parcel already covers COD handling (do not add the 67 RSD Post Express COD fee). Add the declared-value fee (65 RSD up to 6,500 RSD, 1% above) and the payout fee. COD amount may not exceed the declared value. Over 20 kg only at certain post offices.",
+        "notes_en": "Weight price of the COD parcel already covers COD handling (do not add the 67 RSD Post Express COD fee). Add the declared-value fee (65 RSD up to 6,500 RSD, 1% above) and the payout fee. COD amount may not exceed the declared value. Over 20 kg only at certain post offices. Up to 10 kg this parcel is a universal service (universal-service General Terms); over 10 kg it falls under the terms for services outside the universal service.",
         "extra_fee": {
           "id": "declared_value_parcel",
           "rule": "value <= 6500 RSD: 65 RSD; value > 6500 RSD: 1% of declared value",
@@ -302,9 +310,11 @@ export const CARRIERS = Object.freeze([
           "quote": "за означену вредност до 6.500,00 динара 65,00 за означену вредност преко 6.500,00 динара 1% од означене вредности 5.",
           "source": "posta_jp_ups3"
         },
-        "cod_limit_quote": "Откупни износ не може бити већu од означене вредности пакета, осим у случају када укључује износ поштарине.",
+        "cod_limit_quote": "Откупни износ не може бити већи од означене вредности пакета, осим у случају када укључује износ поштарине.",
         "source": "posta_jp_ups3",
-        "cod_limit_source": "posta_ou"
+        "cod_limit_source": "posta_ou_upu",
+        "cod_limit_over_10kg_quote": "Откупни износ не може бити већu од означене вредности пакета, осим у случају када укључује износ поштарине.",
+        "cod_limit_over_10kg_source": "posta_ou"
       }
     ],
     "volumetric": null,
@@ -332,28 +342,27 @@ export const CARRIERS = Object.freeze([
       "available": true,
       "fee": {
         "type": "fixed",
-        "fixed_rsd": 67
+        "fixed_rsd": 67,
+        "quote": "Откупна Пост-експрес пошиљка* 67,00"
       },
       "payout_fee": {
         "type": "tiered",
         "tiers": [
           {
             "up_to_rsd": 5000,
-            "fixed_rsd": 50
+            "fixed_rsd": 50,
+            "quote": "готовинске уплате откупног износа које су саставни део услуге Откупна пошиљка (изузев уплата по уговору) За износ уплате до 5.000,00 динара 50,00 динара"
           },
           {
             "above_rsd": 5000,
-            "percent": 1
+            "percent": 1,
+            "quote": "За износ уплате преко 5.000,00 динара 1% од износа"
           }
         ],
         "payer": "recipient (unless otherwise agreed in a contract with the sender)",
         "payer_quote": "Поштарину за уплату откупног износа у корист пошиљаоца плаћа прималац приликом уручења откупне пошиљке, осим кадаје уговором са пошиљаоцем другачије уређено.",
         "payer_source": "posta_ou",
         "applies_to": "COD amount transferred to the sender's bank account by payment order (nalog za uplatu), except contract payments",
-        "quotes": [
-          "готовинске уплате откупног износа које су саставни део услуге Откупна пошиљка (изузев уплата по уговору) За износ уплате до 5.000,00 динара 50,00 динара",
-          "За износ уплате преко 5.000,00 динара 1% од износа"
-        ],
         "source": "posta_payment",
         "alternative": {
           "document": "PostNet electronic money order (ПНУ), payout at counter",
@@ -368,17 +377,14 @@ export const CARRIERS = Object.freeze([
               "percent": 2.5
             }
           ],
-          "quotes": [
-            "ПостПет упутница са исплатом на шалтеру Скале вредности: за износ уплате до 1.000,00 динара 25,00 за износ уплате преко 1.000,00 динара 2,5 % од износа уплате"
-          ],
           "note_en": "OCR renders ПостНет as ПостПет. The same section lists a separate 'Пренос ПостНет упутнице' line (60 RSD counter / 180 RSD home payout) whose relation to COD payout is not explained.",
-          "source": "posta_jp_ups3"
+          "source": "posta_jp_ups3",
+          "quote": "ПостПет упутница са исплатом на шалтеру Скале вредности: за износ уплате до 1.000,00 динара 25,00 за износ уплате преко 1.000,00 динара 2,5 % од износа уплате"
         }
       },
       "max_cod_rsd": null,
       "notes_en": "COD Post Express = weight price + 67 RSD COD fee (+ optional declared value 1%, min 65). The payout transfer is priced by Pošta's payment-services price list and, per the General Terms, is collected from the recipient at delivery unless a contract says otherwise. Price list states liability up to a declared value of 100,000 RSD; no explicit maximum COD amount is published for Post Express.",
       "quotes": [
-        "Откупна Пост-експрес пошиљка* 67,00",
         "Пружалац услуге материјално одговара до износа максимално означене вредности на пошиљци, која износи 100.000,00"
       ],
       "source": "posta_pe_ups3"
@@ -548,14 +554,12 @@ export const CARRIERS = Object.freeze([
       "fee": {
         "type": "percent_with_min",
         "percent": 1.5,
-        "min_rsd": 180
+        "min_rsd": 180,
+        "quote": "Pošiljka sa otkupninom naplaćuje se 1,5% od naznačene otkupnine, a minimalno 180,00 dinara sa PDV-om"
       },
       "payout_fee": null,
       "max_cod_rsd": null,
       "notes_en": "1.5% of the COD amount, minimum 180 RSD incl. VAT, added to the weight price. The 2026 price list names no separate payout/transfer fee and does not say who pays. Lockers accept COD up to 200,000 RSD.",
-      "quotes": [
-        "Pošiljka sa otkupninom naplaćuje se 1,5% od naznačene otkupnine, a minimalno 180,00 dinara sa PDV-om"
-      ],
       "source": "dexpress_ups"
     },
     "parcel_locker": {
@@ -727,14 +731,12 @@ export const CARRIERS = Object.freeze([
             "above_rsd": 10000,
             "percent": 2.16
           }
-        ]
+        ],
+        "quote": "za uplatu otkupnog iznosa do 10.000,00 RSD – 216,00 RSD sa PDV-om. za uplatu otkupnog iznosa većeg od 10.000,00 RSD – 2,16% od iznosa otkupnine sa PDV-om."
       },
       "payout_fee": null,
       "max_cod_rsd": null,
       "notes_en": "COD up to 10,000 RSD: 216 RSD; above 10,000 RSD: 2.16% of the COD amount; both incl. VAT. Who pays is not stated. No separate payout fee published.",
-      "quotes": [
-        "za uplatu otkupnog iznosa do 10.000,00 RSD – 216,00 RSD sa PDV-om. za uplatu otkupnog iznosa većeg od 10.000,00 RSD – 2,16% od iznosa otkupnine sa PDV-om."
-      ],
       "source": "city_pricelist_html"
     },
     "parcel_locker": {
@@ -883,20 +885,18 @@ export const CARRIERS = Object.freeze([
       "fee": {
         "type": "percent_with_min",
         "percent": 0.2,
-        "min_rsd": null
+        "min_rsd": null,
+        "quote": "*Za otkupne pošiljke na cenu usluge, dodaje se 0,2% od naznačenog iznosa otkupnine;"
       },
       "payout_fee": {
         "type": "percent_with_min",
         "percent": 1.5,
         "min_rsd": 202,
-        "applies_to": "collection of the COD amount and payment to the client's current account"
+        "applies_to": "collection of the COD amount and payment to the client's current account",
+        "quote": "*Za otkupne pošiljke za koje se vrši naplata otkupnih iznosa i uplata na tekući гаčип Korisnika usluga, naplaćuje se 1,5% od otkupnog iznosa, a minimalno 202,00 RSD sa"
       },
       "max_cod_rsd": null,
       "notes_en": "Two separate lines: 0.2% of the COD amount added to the service price, and 1.5% (min 202 RSD incl. VAT) for collecting the COD amount and paying it into the client's current account. The list does not say whether both apply to the same shipment or who pays.",
-      "quotes": [
-        "*Za otkupne pošiljke na cenu usluge, dodaje se 0,2% od naznačenog iznosa otkupnine;",
-        "*Za otkupne pošiljke za koje se vrši naplata otkupnih iznosa i uplata na tekući гаčип Korisnika usluga, naplaćuje se 1,5% od otkupnog iznosa, a minimalno 202,00 RSD sa"
-      ],
       "source": "aks_ups"
     },
     "parcel_locker": {
@@ -1073,14 +1073,12 @@ export const CARRIERS = Object.freeze([
       "fee": {
         "type": "percent_with_min",
         "percent": 1.5,
-        "min_rsd": 180
+        "min_rsd": 180,
+        "quote": "Uplata otkupnine na tekući račun korisnika 1,5 % od iznosa otkupnine, minimalno 180,00 R5D"
       },
       "payout_fee": null,
       "max_cod_rsd": null,
       "notes_en": "The only COD fee line is 'payment of the COD amount to the user's current account': 1.5% of the COD amount, minimum 180 RSD incl. VAT. Stored as the COD fee; no second fee exists. Who pays is not stated.",
-      "quotes": [
-        "Uplata otkupnine na tekući račun korisnika 1,5 % od iznosa otkupnine, minimalno 180,00 R5D"
-      ],
       "source": "bex_ups"
     },
     "parcel_locker": {

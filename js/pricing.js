@@ -149,7 +149,7 @@ export function servicePrice(service, kg) {
  *
  * :param fee: {type: "fixed"|"percent_with_min"|"tiered", ...} from carriers.json.
  * :param codPara: The cash-on-delivery amount in para.
- * :return: {para, rule} with the fee in para and the rule in words.
+ * :return: {para, rule, tier?} with the fee in para, the rule in words and, for a tiered fee, the tier that applied.
  */
 export function feeFor(fee, codPara) {
   if (fee.type === "fixed") {
@@ -172,13 +172,13 @@ export function feeFor(fee, codPara) {
         continue;
       }
       if (tier.fixed_rsd !== undefined) {
-        return { para: toPara(tier.fixed_rsd), rule: `${tier.fixed_rsd} RSD fixed (amount up to ${tier.up_to_rsd} RSD)` };
+        return { para: toPara(tier.fixed_rsd), rule: `${tier.fixed_rsd} RSD fixed (amount up to ${tier.up_to_rsd} RSD)`, tier };
       }
       const percentPara = Math.round((codPara * tier.percent) / 100);
       const minPara = toPara(tier.min_rsd || 0);
       return percentPara >= minPara
-        ? { para: percentPara, rule: `${tier.percent}% of the amount (above ${tier.above_rsd} RSD)` }
-        : { para: minPara, rule: `minimum ${tier.min_rsd} RSD` };
+        ? { para: percentPara, rule: `${tier.percent}% of the amount (above ${tier.above_rsd} RSD)`, tier }
+        : { para: minPara, rule: `minimum ${tier.min_rsd} RSD`, tier };
     }
   }
   throw new Error(`Unknown fee rule: ${JSON.stringify(fee)}`);
@@ -215,6 +215,18 @@ export function evidence(item) {
     page: item && item.page ? item.page : null,
     verifiedVisually: Boolean(item && item.verified_visually),
   };
+}
+
+/**
+ * The part of a fee that holds the words behind the amount charged: the tier that applied
+ * when the price list quotes each tier on its own line, otherwise the fee itself.
+ *
+ * :param fee: A fee from carriers.json.
+ * :param applied: What feeFor returned for it.
+ * :return: The tier or the fee.
+ */
+export function feeEvidence(fee, applied) {
+  return applied.tier && applied.tier.quote ? applied.tier : fee;
 }
 
 /**
@@ -317,12 +329,12 @@ export function quoteCarrier(carrier, request) {
     const cod = feeFor(carrier.cod.fee, codPara);
     line.codFeePara = cod.para;
     line.codFeeRule = cod.rule;
-    line.sources.push({ what: "cod_fee", source: carrier.cod.source, ...evidence(carrier.cod.fee) });
+    line.sources.push({ what: "cod_fee", source: carrier.cod.source, ...evidence(feeEvidence(carrier.cod.fee, cod)) });
     if (carrier.cod.payout_fee) {
       const payout = feeFor(carrier.cod.payout_fee, codPara);
       line.payoutFeePara = payout.para;
       line.payoutFeeRule = payout.rule;
-      line.sources.push({ what: "payout_fee", source: carrier.cod.payout_fee.source || carrier.cod.source, ...evidence(carrier.cod.payout_fee) });
+      line.sources.push({ what: "payout_fee", source: carrier.cod.payout_fee.source || carrier.cod.source, ...evidence(feeEvidence(carrier.cod.payout_fee, payout)) });
       if (carrier.cod.payout_fee.payer) {
         line.notes.push(`Payout fee is paid by: ${carrier.cod.payout_fee.payer}, per the carrier's terms.`);
       }

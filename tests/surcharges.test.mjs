@@ -77,3 +77,37 @@ test("the page folds each carrier's surcharges under one line with their count",
     assert.equal(folds[0].querySelectorAll("li").length, count);
   }
 });
+
+test("every source and surcharge the assistant gets has its quote, or its page and the mark that it was read by eye", () => {
+  // Every destination, and cash-on-delivery amounts on both sides of each tier limit the
+  // carriers publish (Post Express payout 5,000 RSD, City Express 10,000 RSD).
+  const checked = new Set();
+  for (const destination of ["address", "post_office", "parcel_locker"]) {
+    for (const codRsd of [0, 1000, 4999, 5001, 9999, 10001, 50000]) {
+      const quote = quoteParcel({ weightKg: 1.2, codRsd, destination });
+      for (const line of quote.results.filter((item) => item.status === "priced")) {
+        for (const item of [...line.sources, ...line.surchargesNotIncluded]) {
+          const what = `${line.carrierId} ${item.what || item.label} (${destination}, ${codRsd} RSD)`;
+          assert.ok(item.quote || (item.verifiedVisually && item.page), `${what} goes to the assistant with neither a quote nor a page read by eye`);
+          checked.add(`${line.carrierId}:${item.what || item.label}`);
+        }
+      }
+    }
+  }
+  // Every carrier's cash-on-delivery fee was among them, and each payout fee a carrier publishes.
+  for (const carrierId of ["post_express", "d_express", "city_express", "aks", "bex"]) {
+    assert.ok(checked.has(`${carrierId}:cod_fee`), `${carrierId} cash-on-delivery fee was not priced`);
+  }
+  assert.ok(checked.has("post_express:payout_fee") && checked.has("aks:payout_fee"));
+});
+
+test("a fee whose tiers are quoted line by line gives the line of the tier that applied", () => {
+  const payoutQuote = (codRsd) => quoteParcel({ weightKg: 1.2, codRsd, destination: "address" })
+    .results.find((line) => line.carrierId === "post_express").sources.find((item) => item.what === "payout_fee").quote;
+  assert.match(payoutQuote(4000), /до 5\.000,00 динара 50,00/);
+  assert.match(payoutQuote(6000), /преко 5\.000,00 динара 1%/);
+  // AKS: the 0.2% fee and the 1.5% payout each carry their own line.
+  const aks = quoteParcel({ weightKg: 1.2, codRsd: 4000, destination: "address" }).results.find((line) => line.carrierId === "aks");
+  assert.match(aks.sources.find((item) => item.what === "cod_fee").quote, /0,2%/);
+  assert.match(aks.sources.find((item) => item.what === "payout_fee").quote, /1,5%/);
+});
