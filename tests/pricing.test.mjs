@@ -2,6 +2,7 @@
 // amounts worked out by hand, independently of the real price lists.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { rsd } from "../js/format.js";
 import { codFeesAll, codParaOf, quoteAll, quoteCarrier, validateQuoteInput, chargeableWeight, servicePrice, feeFor, fittingCompartment, toPara } from "../js/pricing.js";
 
 const BANDS = [
@@ -179,4 +180,13 @@ test("a cash-on-delivery amount of up to 2 decimals is taken by the quote and th
   }
   assert.deepEqual(refused.slice(0, 5), []);
   assert.equal(refused.length, 0);
+});
+
+test("amounts read the English way on the English page: a comma between thousands, a dot before para", () => {
+  assert.equal(rsd(388300), "3,883 RSD");
+  assert.equal(rsd(110000), "1,100 RSD");
+  assert.equal(rsd(123450), "1,234.50 RSD");
+  assert.equal(rsd(1000000000), "10,000,000 RSD");
+  assert.equal(rsd(5000), "50 RSD");
+  assert.equal(rsd(7), "0.07 RSD");
 });

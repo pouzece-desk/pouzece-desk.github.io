@@ -146,12 +146,12 @@ class AgentifiedSiteTest {
       {
         // A newer total than the current one.
         args: { ...valid, expectedTotalPara: TOTALS_1_2KG.post_express + 1 },
-        reason: "The price is now 617 RSD, not 617,01 RSD. Quote it again and show the new total.",
+        reason: "The price is now 617 RSD, not 617.01 RSD. Quote it again and show the new total.",
       },
       {
         // An older total, as a read from before a price change would give.
         args: { ...valid, expectedTotalPara: TOTALS_1_2KG.post_express - 1 },
-        reason: "The price is now 617 RSD, not 616,99 RSD. Quote it again and show the new total.",
+        reason: "The price is now 617 RSD, not 616.99 RSD. Quote it again and show the new total.",
       },
       {
         // Only spaces: the schema's minLength counts them, the site trims them.
@@ -381,7 +381,7 @@ class AgentifiedSiteTest {
     assert.equal(post.shipping, "500 RSD");
     assert.equal(post.codFee, "67 RSD");
     assert.equal(post.payoutFee, "50 RSD");
-    assert.equal(post.youKeepIfYouPayAllFees, "3.883 RSD");
+    assert.equal(post.youKeepIfYouPayAllFees, "3,883 RSD");
     // D Express to a locker: volumetric weight, the box in the second compartment, the fee exactly at its minimum.
     const locker = (await dispatchToolCall(ctx, entry, { weightKg: 1, codRsd: 12000, destination: "parcel_locker", lengthCm: 30, widthCm: 20, heightCm: 20 }, null, [])).result;
     const dExpress = locker.results.find((line) => line.carrierId === "d_express");
@@ -421,7 +421,7 @@ class AgentifiedSiteTest {
     // Worked out by hand from carriers.json: AKS 0.2% of 7,800, Post Express 67 fixed,
     // City Express 216 fixed up to 10,000, D Express and BEX 1.5% below their 180 minimum.
     const aks = fees.results.find((line) => line.carrierId === "aks");
-    assert.equal(aks.codFee, "15,60 RSD");
+    assert.equal(aks.codFee, "15.60 RSD");
     assert.equal(aks.codFeeRule, "0.2% of the amount");
     assert.equal(fees.results.find((line) => line.carrierId === "post_express").codFee, "67 RSD");
     assert.equal(fees.results.find((line) => line.carrierId === "city_express").codFee, "216 RSD");
@@ -514,7 +514,7 @@ class AgentifiedSiteTest {
     assert.equal(document.getElementById("quote-error").textContent, "");
     // The comparison lists every carrier, cheapest first, each Record button with its total.
     const results = document.getElementById("quote-results");
-    assert.equal(results.children[0].children[0].textContent, "1.2 kg · Buyer's address · 4.500 RSD cash on delivery");
+    assert.equal(results.children[0].children[0].textContent, "1.2 kg · Buyer's address · 4,500 RSD cash on delivery");
     for (const [carrierId, totalPara] of Object.entries(TOTALS_1_2KG)) {
       assert.equal(DeskHarness.recordButton(carrierId).dataset.total, String(totalPara));
     }
@@ -622,7 +622,7 @@ class AgentifiedSiteTest {
           "Carrier": "Post Express (Pošta Srbije)",
           "Delivery to": "Buyer's address",
           "Charged weight": "1.2 kg",
-          "Cash on delivery": "4.500 RSD",
+          "Cash on delivery": "4,500 RSD",
           "Shipping": "500 RSD",
           "Cash-on-delivery fee": "67 RSD",
           "Payout fee": "50 RSD",
@@ -636,11 +636,11 @@ class AgentifiedSiteTest {
           "Carrier": "D Express",
           "Delivery to": "Parcel locker",
           "Charged weight": "3 kg",
-          "Cash on delivery": "12.000 RSD",
+          "Cash on delivery": "12,000 RSD",
           "Shipping": "924 RSD",
           "Cash-on-delivery fee": "180 RSD",
           "Payout fee": "0 RSD",
-          "Total charges": "1.104 RSD",
+          "Total charges": "1,104 RSD",
         },
       },
       {
@@ -914,7 +914,7 @@ class AgentifiedSiteTest {
       reference: "Order 1042",
       carrier: "Post Express (Pošta Srbije)",
       destination: "Buyer's address",
-      cashOnDelivery: "4.500 RSD",
+      cashOnDelivery: "4,500 RSD",
       charges: "617 RSD",
       status: "awaiting",
       recordedOn: BELGRADE_TODAY,
@@ -948,7 +948,7 @@ class AgentifiedSiteTest {
     assert.equal(document.getElementById("ledger-error").hidden, true);
     const rows = document.getElementById("ledger-rows").children;
     assert.equal(rows.length, summary.entries);
-    assert.deepEqual(rows[0].children.slice(0, 5).map((cell) => cell.textContent), [id, "Order 1042", "Post Express (Pošta Srbije)", "4.500 RSD", "617 RSD"]);
+    assert.deepEqual(rows[0].children.slice(0, 5).map((cell) => cell.textContent), [id, "Order 1042", "Post Express (Pošta Srbije)", "4,500 RSD", "617 RSD"]);
     // The page's own form, given the same parcel as a visitor types it, with another reference.
     DeskHarness.submitQuoteForm({ weight: "1.2", cod: "4500", destination: "address", length: "30", width: "20", height: "10" });
     DeskHarness.submitRecordForm("post_express", "Order 1043");

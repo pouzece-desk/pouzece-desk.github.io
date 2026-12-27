@@ -84,7 +84,7 @@ class LedgerTest {
         "Entry": id,
         "Your reference": "Close dialog 1",
         "Carrier": "Post Express (Pošta Srbije)",
-        "Cash on delivery": "4.500 RSD",
+        "Cash on delivery": "4,500 RSD",
         "New status": label,
       });
       assert.equal(content.exact, `${CLOSE_ACTION} on ${BASE} (irreversible)\n${JSON.stringify({ status, id }, null, 2)}`);

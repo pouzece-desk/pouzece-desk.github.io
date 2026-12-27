@@ -1,11 +1,11 @@
 // Money and date formatting shared by the page and the assistant's results.
-// Amounts follow Serbian usage: a dot between thousands, a comma before para.
+// Amounts follow the page's language, English: a comma between thousands, a dot before para.
 
-const RSD = new Intl.NumberFormat("sr-Latn-RS", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-const RSD_FIXED = new Intl.NumberFormat("sr-Latn-RS", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const RSD = new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const RSD_FIXED = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
- * Format an amount in para as RSD, such as "1.100 RSD" or "1.234,50 RSD".
+ * Format an amount in para as RSD, such as "1,100 RSD" or "1,234.50 RSD".
  *
  * :param para: Integer amount in para.
  * :return: The amount as text.
