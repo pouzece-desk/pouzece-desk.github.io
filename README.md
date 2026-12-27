@@ -43,8 +43,9 @@ Network `pouzece_desk`, front agent `pouzece_desk_assistant`, default model
 
 | Action | Effect | What it does |
 | --- | --- | --- |
-| `get_desk_state` | read | Today's date, the carriers and what each publishes, the date prices were retrieved, the comparison on the page and the ledger totals and latest entries. It holds no fees: for cash on delivery it says only whether a carrier offers it, so every amount, with the rule behind it, comes from `quote_parcel`. |
+| `get_desk_state` | read | Today's date, the carriers and what each publishes, the date prices were retrieved, the comparison on the page and the ledger totals and latest entries. It holds no fees: for cash on delivery it says only whether a carrier offers it, so every amount, with the rule behind it, comes from `quote_parcel` or `cod_fees`. |
 | `quote_parcel` | read | Prices one parcel with every carrier, with each rule and its source document, and the carriers that cannot take it and why. Changes nothing. |
+| `cod_fees` | read | Gives every carrier's cash-on-delivery fee and payout fee on one amount, lowest first, with each rule and its source document. These fees depend on the amount alone, so it takes no weight or destination: asked only for a cash-on-delivery fee, a model otherwise filled `quote_parcel`'s required weight with a figure the visitor never gave. Changes nothing. |
 | `show_quote_on_page` | write | Fills the page's calculator with the same parcel and shows the comparison there. |
 | `show_carrier_terms` | write | Shows one carrier's rule from Pouzece Rules' open data (`data/rules.json`) in the card next to the chat: the summary and the exact wording from the carrier's documents, with the article and links (`js/terms-panel.js`). Returns the summary, articles, documents and the rule's link, never the wording. |
 | `record_parcel` | irreversible | Records one parcel in the ledger, under the seller's own reference. The page's own dialog shows the details and runs the page's own check first. |
@@ -56,15 +57,16 @@ carriers or buyers, handle money, or give contract prices, and says so.
 The assistant types no quote. A model retypes long Serbian wording with mistakes, and it
 sets quotes as `> ` blocks that the runtime's Markdown subset does not draw. So the wording
 reaches the visitor only from the data, word for word: a carrier's terms in the card that
-`show_carrier_terms` fills, the price lists in the calculator and the sources table. It
-retells what Pouzece Rules answers in the visitor's language, with the article and link.
+`show_carrier_terms` fills, the price lists in the calculator and the sources table. Asked
+for the exact wording, the assistant points to that card and retells what Pouzece Rules
+answers in the visitor's language, with the article and link.
 
 ### Other agent sites
 
 The network URL is `https://pouzece-desk.github.io/pouzece_desk`. Other agent sites can run it from their own chat
 after their visitor agrees on a consent card. Its bridge (`bridge/bridge-actions.js`)
-shares two reads with every site, since both return only public prices: `get_desk_state`
-without the ledger, and `quote_parcel`. The ledger and the writes stay on this page.
+shares three reads with every site, since they return only public prices: `get_desk_state`
+without the ledger, `quote_parcel` and `cod_fees`. The ledger and the writes stay on this page.
 
 ## Linked site
 

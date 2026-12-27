@@ -15,6 +15,7 @@ import { StubOption } from "./stub_option.mjs";
 export const NETWORK_NAME = "pouzece_desk";
 export const READ_ACTION = "get_desk_state";
 export const QUOTE_ACTION = "quote_parcel";
+export const COD_FEES_ACTION = "cod_fees";
 export const WRITE_ACTION = "show_quote_on_page";
 export const IRREVERSIBLE_ACTION = "record_parcel";
 export const CLOSE_ACTION = "close_ledger_entry";

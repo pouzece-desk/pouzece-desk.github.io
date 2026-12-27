@@ -1,7 +1,7 @@
 // Quotes as plain JSON with readable amounts and full source links. No DOM and no storage:
 // the page, the assistant actions and the action bridge (other agent sites) all use it.
 import { CARRIERS, SOURCES, SNAPSHOT } from "../data/carriers.js";
-import { quoteAll } from "./pricing.js";
+import { quoteAll, codFeesAll } from "./pricing.js";
 import { rsd } from "./format.js";
 
 /** Readable names of the destinations. */
@@ -91,6 +91,39 @@ export function quoteParcel(input) {
     request: { ...result.request, destinationLabel: DESTINATION_LABELS[result.request.destination] },
     results: result.lines.map((line) => presentLine(line, codPara)),
     cheapest: cheapest ? { carrierId: cheapest.carrierId, carrier: cheapest.carrierName, total: rsd(cheapest.totalPara) } : null,
+    pricesAsOf: SNAPSHOT.retrieved,
+    disclaimer: DISCLAIMER,
+  };
+}
+
+/**
+ * The cash-on-delivery and payout fees of every carrier on one amount, without a parcel.
+ *
+ * :param input: {codRsd}.
+ * :return: {ok: true, codRsd, results, pricesAsOf, disclaimer} or {ok: false, reason, field}.
+ */
+export function codFees(input) {
+  const result = codFeesAll(CARRIERS, input);
+  if (!result.ok) {
+    return result;
+  }
+  return {
+    ok: true,
+    codRsd: result.codRsd,
+    results: result.lines.map((line) => line.status !== "priced"
+      ? { carrierId: line.carrierId, carrier: line.carrierName, status: line.status, reason: line.reason }
+      : {
+        carrierId: line.carrierId,
+        carrier: line.carrierName,
+        status: line.status,
+        codFee: rsd(line.codFeePara),
+        codFeeRule: line.codFeeRule,
+        payoutFee: rsd(line.payoutFeePara),
+        payoutFeeRule: line.payoutFeeRule,
+        fees: rsd(line.feesPara),
+        notes: line.notes,
+        sources: line.sources.map((item) => ({ what: item.what, quote: item.quote, page: item.page, verifiedVisually: item.verifiedVisually, ...describeSource(item.source) })),
+      }),
     pricesAsOf: SNAPSHOT.retrieved,
     disclaimer: DISCLAIMER,
   };

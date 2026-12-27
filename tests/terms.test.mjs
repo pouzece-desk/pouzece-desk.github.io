@@ -172,7 +172,7 @@ class TermsTest {
     assert.deepEqual(entry.inputSchema.required, ["carrierId", "topic"]);
     assert.deepEqual(entry.inputSchema.properties.carrierId.enum, App.page.carrierIds());
     assert.deepEqual(entry.inputSchema.properties.topic.enum, [...TERMS_TOPICS]);
-    assert.match(entry.description, /never the wording itself: never type it yourself/);
+    assert.match(entry.description, /never the wording itself, which the visitor reads in the card\./);
   }
 }
 

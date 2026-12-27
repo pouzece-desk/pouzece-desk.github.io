@@ -12,7 +12,7 @@ import { validateNetwork } from "../runtime/kernel.js";
 import { dispatchToolCall, runAgent } from "../runtime/runner.js";
 import { ScriptedModel } from "./scripted_model.mjs";
 import {
-  App, AssistantMount, BASE, BELGRADE_TODAY, BEX_PREPAID_TOTAL, CALL_BUDGET, D_EXPRESS_LOCKER_TOTAL, DeskHarness,
+  App, AssistantMount, BASE, BELGRADE_TODAY, BEX_PREPAID_TOTAL, CALL_BUDGET, COD_FEES_ACTION, D_EXPRESS_LOCKER_TOTAL, DeskHarness,
   IRREVERSIBLE_ACTION, PARCEL_1_2KG, QUOTE_ACTION, READ_ACTION, StubElement, TOTALS_1_2KG, WRITE_ACTION,
 } from "./site_harness.mjs";
 
@@ -288,13 +288,20 @@ class AgentifiedSiteTest {
     }
     assert.equal(registered.get(READ_ACTION).effect, "read");
     // A model once worked a fee out of a rule in the state (1.5% of 20,000 RSD) without a quote:
-    // the state says only whether cash on delivery exists, and every amount comes from quote_parcel.
-    assert.match(registered.get(READ_ACTION).description, /It holds no fees: every amount, and the rule behind it, comes from website_quote_parcel; without the parcel's weight, ask for it\./);
+    // the state says only whether cash on delivery exists, and every amount comes from quote_parcel,
+    // or from cod_fees when the visitor asks only about cash-on-delivery fees.
+    assert.match(registered.get(READ_ACTION).description, /It holds no fees: every amount, and the rule behind it, comes from website_quote_parcel, or website_cod_fees for cash-on-delivery fees alone\./);
     const state = await DeskHarness.readState(registry);
     for (const carrier of state.carriers) {
       assert.ok(["Available", "No published service"].includes(carrier.cashOnDelivery), `get_desk_state gives ${carrier.id}'s cash on delivery as "${carrier.cashOnDelivery}".`);
     }
     assert.equal(registered.get(QUOTE_ACTION).effect, "read");
+    // Asked only for a cash-on-delivery fee, a model filled the required weight with 1 kg the
+    // visitor never gave: the fees depend on the amount alone, so cod_fees takes nothing else.
+    assert.equal(registered.get(COD_FEES_ACTION).effect, "read");
+    assert.deepEqual(registered.get(COD_FEES_ACTION).inputSchema.required, ["codRsd"]);
+    assert.deepEqual(Object.keys(registered.get(COD_FEES_ACTION).inputSchema.properties), ["codRsd"]);
+    assert.ok(registered.get(QUOTE_ACTION).description.includes("for cash-on-delivery fees alone, call website_cod_fees instead."));
     assert.equal(registered.get(WRITE_ACTION).effect, "write");
     assert.equal(registered.get(IRREVERSIBLE_ACTION).effect, "irreversible");
     assert.equal(registered.get("close_ledger_entry").effect, "irreversible");
@@ -310,7 +317,7 @@ class AgentifiedSiteTest {
    */
   static async testSharedWritesListExactCallers() {
     const shared = await DeskHarness.bridgeActions();
-    assert.deepEqual([...shared.keys()].sort(), [READ_ACTION, QUOTE_ACTION]);
+    assert.deepEqual([...shared.keys()].sort(), [COD_FEES_ACTION, READ_ACTION, QUOTE_ACTION]);
     for (const [name, definition] of shared) {
       const effect = definition.effect || "write";
       const availability = definition.availability || "local-only";
@@ -400,6 +407,52 @@ class AgentifiedSiteTest {
   }
 
   /**
+   * cod_fees gives each carrier the same cash-on-delivery and payout fees as quote_parcel
+   * gives for any parcel with that amount, whatever its weight or destination, lowest first,
+   * and refuses an amount the site would refuse.
+   */
+  static async testCodFeesMatchQuotes() {
+    const loaded = await DeskHarness.load();
+    const registry = await DeskHarness.registry();
+    const ctx = DeskHarness.context(loaded, registry, new ScriptedModel([]), DeskHarness.approve);
+    const entry = await DeskHarness.tool(loaded, ctx, COD_FEES_ACTION);
+    const fees = (await dispatchToolCall(ctx, entry, { codRsd: 7800 }, null, [])).result;
+    assert.equal(fees.ok, true);
+    // Worked out by hand from carriers.json: AKS 0.2% of 7,800, Post Express 67 fixed,
+    // City Express 216 fixed up to 10,000, D Express and BEX 1.5% below their 180 minimum.
+    const aks = fees.results.find((line) => line.carrierId === "aks");
+    assert.equal(aks.codFee, "15,60 RSD");
+    assert.equal(aks.codFeeRule, "0.2% of the amount");
+    assert.equal(fees.results.find((line) => line.carrierId === "post_express").codFee, "67 RSD");
+    assert.equal(fees.results.find((line) => line.carrierId === "city_express").codFee, "216 RSD");
+    for (const id of ["d_express", "bex"]) {
+      const line = fees.results.find((item) => item.carrierId === id);
+      assert.equal(line.codFee, "180 RSD");
+      assert.equal(line.codFeeRule, "minimum 180 RSD (1.5% would be less)");
+    }
+    const priced = fees.results.filter((line) => line.status === "priced");
+    assert.equal(priced.length, 5);
+    assert.ok(priced.every((line) => line.sources.some((item) => item.what === "cod_fee" && item.url)), "Each cash-on-delivery fee names its source document.");
+    const order = priced.map((line) => line.fees);
+    const amounts = priced.map((line) => Number(line.fees.replace(/[^0-9,]/g, "").replace(",", ".")));
+    assert.deepEqual(amounts, [...amounts].sort((a, b) => a - b), `cod_fees is not lowest first: ${order.join(", ")}.`);
+    const quote = await DeskHarness.tool(loaded, ctx, QUOTE_ACTION);
+    for (const parcel of [{ weightKg: 1, destination: "address" }, { weightKg: 7, destination: "post_office" }]) {
+      const quoted = (await dispatchToolCall(ctx, quote, { ...parcel, codRsd: 7800 }, null, [])).result;
+      for (const line of quoted.results.filter((item) => item.status === "priced")) {
+        const same = fees.results.find((item) => item.carrierId === line.carrierId);
+        assert.deepEqual([same.codFee, same.codFeeRule, same.payoutFee, same.payoutFeeRule], [line.codFee, line.codFeeRule, line.payoutFee, line.payoutFeeRule], `${line.carrierId} at ${parcel.weightKg} kg.`);
+        assert.deepEqual(same.sources, line.sources.filter((item) => item.what !== "shipping"));
+      }
+    }
+    for (const [args, reason] of [[{ codRsd: 0.001 }, "The cash-on-delivery amount can have at most 2 decimals (para)."], [{ codRsd: "abc" }, /Enter the cash-on-delivery amount in RSD/]]) {
+      const refused = App.page.codFees(args);
+      assert.equal(refused.ok, false);
+      assert.match(refused.reason, reason instanceof RegExp ? reason : new RegExp(reason.replace(/[.()]/g, "\\$&")));
+    }
+  }
+
+  /**
    * The reads change nothing on the page or in the ledger, even while the page shows a
    * quote, a ledger entry and an error message.
    */
@@ -413,7 +466,7 @@ class AgentifiedSiteTest {
     const page = document.snapshot();
     const before = await DeskHarness.records(registry);
     DeskHarness.clearFocus();
-    for (const [name, args] of [[READ_ACTION, {}], [QUOTE_ACTION, PARCEL_1_2KG], [QUOTE_ACTION, { weightKg: 1, codRsd: 0, destination: "parcel_locker", lengthCm: 10, widthCm: 10, heightCm: 10 }]]) {
+    for (const [name, args] of [[READ_ACTION, {}], [QUOTE_ACTION, PARCEL_1_2KG], [COD_FEES_ACTION, { codRsd: 7800 }], [QUOTE_ACTION, { weightKg: 1, codRsd: 0, destination: "parcel_locker", lengthCm: 10, widthCm: 10, heightCm: 10 }]]) {
       const receipt = await dispatchToolCall(ctx, await DeskHarness.tool(loaded, ctx, name), args, null, []);
       assert.equal(receipt.status, "succeeded");
       assert.deepEqual(document.snapshot(), page, `website_${name} changed the page.`);
@@ -941,6 +994,7 @@ test("agentTools are local-only page actions, with no TODO left", AgentifiedSite
 test("a shared write lists exact callers, never \"*\"", AgentifiedSiteTest.testSharedWritesListExactCallers);
 test("front agent reads page state through a website tool", AgentifiedSiteTest.testReadActionRunsAsTool);
 test("quote totals match amounts worked out by hand from the price lists", AgentifiedSiteTest.testQuoteTotalsMatchHandWorkedAmounts);
+test("cod_fees gives the same fees as a quote, with no weight or destination", AgentifiedSiteTest.testCodFeesMatchQuotes);
 test("the reads change nothing on the page", AgentifiedSiteTest.testReadsChangeNothing);
 test("the write tool shows the quote, and a refused call changes nothing", AgentifiedSiteTest.testWriteActionChangesState);
 test("irreversible action needs confirmation and a decline changes nothing", AgentifiedSiteTest.testIrreversibleActionNeedsConfirmation);

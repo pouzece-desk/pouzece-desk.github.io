@@ -3,9 +3,9 @@
 // calls this site, the bridge loads it in a hidden frame on this site's origin, which has
 // no page. Only the names in the manifest's "actions.agentTools" reach a partner's agents.
 //
-// Both reads return only public data: the carriers' published price lists and what the
+// Every read returns only public data: the carriers' published price lists and what the
 // page itself shows. They never read the visitor's ledger, which stays on the page.
-import { quoteParcel, carrierOverview } from "../js/quote-service.js";
+import { quoteParcel, codFees, carrierOverview } from "../js/quote-service.js";
 import { SNAPSHOT } from "../data/carriers.js";
 import { belgradeToday, humanDate } from "../js/format.js";
 
@@ -13,7 +13,7 @@ import { belgradeToday, humanDate } from "../js/format.js";
  * Shares the desk's public reads with every agent site that calls its network.
  */
 class BridgeActions {
-  /** Every site on the web: both reads return only published, public prices and rules. */
+  /** Every site on the web: the reads return only published, public prices and rules. */
   static EVERY_SITE = ["*"];
 
   /** The parcel fields, the same as the page's own quote_parcel. */
@@ -34,6 +34,7 @@ class BridgeActions {
   static registerActions(actions) {
     actions.register(BridgeActions.readStateAction());
     actions.register(BridgeActions.quoteAction());
+    actions.register(BridgeActions.codFeesAction());
   }
 
   /** The shared read of the carriers and the date of the prices. */
@@ -76,6 +77,24 @@ class BridgeActions {
       callerOrigins: BridgeActions.EVERY_SITE,
       inputSchema: { type: "object", additionalProperties: false, required: ["weightKg", "codRsd", "destination"], properties: BridgeActions.PARCEL_PROPERTIES },
       execute: (args) => quoteParcel(args),
+    };
+  }
+
+  /** The shared read of every carrier's cash-on-delivery fees on one amount, no parcel needed. */
+  static codFeesAction() {
+    return {
+      name: "cod_fees",
+      description: "Give every carrier's cash-on-delivery fee and payout fee on one amount, lowest first, with each rule and its source document, plus carriers that do not take it and why. These fees depend on the amount alone, so it needs no weight or destination. Changes nothing. Report amounts exactly as returned.",
+      effect: "read",
+      availability: "bridge",
+      callerOrigins: BridgeActions.EVERY_SITE,
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["codRsd"],
+        properties: { codRsd: { type: "number", minimum: 0.01, maximum: 1000000, description: "Cash-on-delivery amount in RSD the buyer pays the courier." } },
+      },
+      execute: (args) => codFees(args),
     };
   }
 }

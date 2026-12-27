@@ -2,7 +2,7 @@
 // assistant's actions (site-actions.js), so both follow exactly the same rules.
 import { CARRIERS, SNAPSHOT } from "../data/carriers.js";
 import { quoteCarrier, validateQuoteInput, DESTINATIONS } from "./pricing.js";
-import { DESTINATION_LABELS, describeSource, presentLine, quoteParcel, carrierOverview } from "./quote-service.js";
+import { DESTINATION_LABELS, describeSource, presentLine, quoteParcel, codFees, carrierOverview } from "./quote-service.js";
 import { Ledger } from "./ledger.js";
 import { rsd, humanDate, belgradeToday } from "./format.js";
 
@@ -129,6 +129,16 @@ export class DeskPage {
    */
   quote(input) {
     return quoteParcel(input);
+  }
+
+  /**
+   * The cash-on-delivery and payout fees of every carrier on one amount. Changes nothing on the page.
+   *
+   * :param input: {codRsd}.
+   * :return: {ok: true, codRsd, results} or {ok: false, reason, field}.
+   */
+  codFees(input) {
+    return codFees(input);
   }
 
   /**

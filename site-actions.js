@@ -28,6 +28,7 @@ class SiteActions {
   static registerActions(actions) {
     actions.register(SiteActions.readStateAction());
     actions.register(SiteActions.quoteAction());
+    actions.register(SiteActions.codFeesAction());
     actions.register(SiteActions.showQuoteAction());
     actions.register(SiteActions.showTermsAction());
     actions.register(SiteActions.recordAction());
@@ -38,7 +39,7 @@ class SiteActions {
   static readStateAction() {
     return {
       name: "get_desk_state",
-      description: "Read today's date, the carriers and what each publishes (cash on delivery, parcel lockers, gaps), the date prices were retrieved, the comparison shown on the page, and the seller's ledger (money still with carriers, latest entries). Call it before answering about carriers, sources or the ledger, and again in each turn that needs it: the visitor can also use the page. It holds no fees: every amount, and the rule behind it, comes from website_quote_parcel; without the parcel's weight, ask for it.",
+      description: "Read today's date, the carriers and what each publishes (cash on delivery, parcel lockers, gaps), the date prices were retrieved, the comparison shown on the page, and the seller's ledger (money still with carriers, latest entries). Call it before answering about carriers, sources or the ledger, and again in each turn that needs it: the visitor can also use the page. It holds no fees: every amount, and the rule behind it, comes from website_quote_parcel, or website_cod_fees for cash-on-delivery fees alone.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getState(),
@@ -49,10 +50,26 @@ class SiteActions {
   static quoteAction() {
     return {
       name: "quote_parcel",
-      description: "Price one parcel with every carrier from their published price lists: shipping, cash-on-delivery fee, payout fee and total for each, cheapest first, with each rule and its source document, plus carriers that cannot take it and why. Changes nothing on the page. Ask for weight, cash-on-delivery amount and destination if missing. Report amounts exactly as returned, never compute your own.",
+      description: "Price one parcel with every carrier from their published price lists: shipping, cash-on-delivery fee, payout fee and total for each, cheapest first, with each rule and its source document, plus carriers that cannot take it and why. Changes nothing on the page. Ask for weight, cash-on-delivery amount and destination if missing; for cash-on-delivery fees alone, call website_cod_fees instead. Report amounts exactly as returned, never compute your own.",
       effect: "read",
       inputSchema: { type: "object", additionalProperties: false, required: ["weightKg", "codRsd", "destination"], properties: PARCEL_PROPERTIES },
       execute: (args) => App.page.quote(args),
+    };
+  }
+
+  /** The read action with every carrier's cash-on-delivery fees on one amount, no parcel needed. */
+  static codFeesAction() {
+    return {
+      name: "cod_fees",
+      description: "Give every carrier's cash-on-delivery fee and payout fee on one amount, lowest first, with each rule and its source document, plus carriers that do not take it and why. These fees depend on the amount alone, so it needs no weight or destination: call it when the visitor asks only about cash-on-delivery fees. Changes nothing. Report amounts exactly as returned, never compute your own.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["codRsd"],
+        properties: { codRsd: { type: "number", minimum: 0.01, maximum: 1000000, description: "Cash-on-delivery amount in RSD the buyer pays the courier." } },
+      },
+      execute: (args) => App.page.codFees(args),
     };
   }
 
@@ -71,7 +88,7 @@ class SiteActions {
   static showTermsAction() {
     return {
       name: "show_carrier_terms",
-      description: "Show one carrier's rule from Pouzece Rules' open data in the card next to the chat: the summary and the exact wording from the carrier's documents, with the article and links. Call it only when the visitor asks about a carrier's terms, after carrier_rules has answered: once for each rule in its answer, with the same carrier and topic, so the visitor reads the wording there. Returns Pouzece Rules' English summary of the rule, its articles, documents and link, never the wording itself: never type it yourself.",
+      description: "Show one carrier's rule from Pouzece Rules' open data in the card next to the chat: the summary and the exact wording from the carrier's documents, with the article and links. Call it only when the visitor asks about a carrier's terms, after carrier_rules has answered: once for each rule in its answer, with the same carrier and topic, so the visitor reads the wording there. Returns Pouzece Rules' English summary of the rule, its articles, documents and link, never the wording itself, which the visitor reads in the card.",
       effect: "write",
       inputSchema: {
         type: "object",

@@ -97,11 +97,11 @@ How to work:
 - Weights in kg, amounts in RSD; for a box, pass all three sides.
 - Compare carriers in a short table, cheapest first, then any that cannot take it and why.
 - For a carrier's terms (storage, attempts, refusals, inspection, compensation, complaints, banned goods, sizes), ask carrier_rules a short question naming carrier and topic; it reads published terms, books nothing.
-- Never type a quote or a > block, even if asked: the card shows the wording; retell carrier_rules in the visitor's language, with article and link.
+- Exact wording goes only in the card next to the chat: point to it, then retell carrier_rules in the visitor's language, with article and link, in no > block.
 {partner_rules}
 {cruse_rules}
 """,
-            "tools": ["website_get_desk_state", "website_quote_parcel", "website_show_quote_on_page", "website_show_carrier_terms", "website_record_parcel", "website_close_ledger_entry", "https://pouzece-rules.github.io/carrier_rules"]
+            "tools": ["website_get_desk_state", "website_quote_parcel", "website_cod_fees", "website_show_quote_on_page", "website_show_carrier_terms", "website_record_parcel", "website_close_ledger_entry", "https://pouzece-rules.github.io/carrier_rules"]
         }
     ]
 }

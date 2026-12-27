@@ -49,8 +49,11 @@ class PartnerTest {
     // Pouzece Rules' rules.json (js/terms-panel.js, website_show_carrier_terms). A model also
     // passed the partner's reply on as a "> " block, so the desk retells it in the visitor's language (in its own words it retold Serbian wording in Serbian),
     // and a visitor who asks for the wording pasted here or in a blockquote gets the card instead.
-    assert.ok(front.instructions.includes("- Never type a quote or a > block, even if asked: the card shows the wording; retell carrier_rules in the visitor's language, with article and link."));
-    assert.doesNotMatch(front.instructions, /double quotes|line with >/);
+    // Worded as a ban ("Never type a quote or a > block, even if asked"), the line made the
+    // assistant open with a refusal that cited its instructions ("As stated in the instructions,
+    // I cannot..."), so it says what to do instead.
+    assert.ok(front.instructions.includes("- Exact wording goes only in the card next to the chat: point to it, then retell carrier_rules in the visitor's language, with article and link, in no > block."));
+    assert.doesNotMatch(front.instructions, /double quotes|line with >|even if asked/);
     // Shorter or longer lines ("Reply in the visitor's language, Serbian Latin or Cyrillic too.",
     // "... language and script: ...") made the assistant answer English questions in Serbian in
     // live runs; this line answered each in its own language and kept a Cyrillic question Cyrillic.

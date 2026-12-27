@@ -2,7 +2,7 @@
 // amounts worked out by hand, independently of the real price lists.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { quoteAll, quoteCarrier, validateQuoteInput, chargeableWeight, servicePrice, feeFor, fittingCompartment, toPara } from "../js/pricing.js";
+import { codFeesAll, quoteAll, quoteCarrier, validateQuoteInput, chargeableWeight, servicePrice, feeFor, fittingCompartment, toPara } from "../js/pricing.js";
 
 const BANDS = [
   { max_kg: 0.5, price_rsd: 420, quote: "a" },
@@ -115,6 +115,31 @@ test("ranking puts the cheapest priced carrier first and the others after it", (
   assert.equal(result.ok, true);
   assert.deepEqual(result.lines.map((line) => line.carrierId), ["beta", "alpha", "gamma"]);
   assert.equal(result.cheapestId, "beta");
+});
+
+test("cash-on-delivery fees alone: lowest first, the same as in a quote, limits and missing services refused", () => {
+  const payout = carrier({ id: "delta", name: "Delta", cod: { available: true, fee: { type: "fixed", fixed_rsd: 67 }, payout_fee: { type: "fixed", fixed_rsd: 50, payer: "sender" }, source: "s1" } });
+  const cheap = carrier({ id: "beta", name: "Beta", cod: { available: true, fee: { type: "fixed", fixed_rsd: 100 }, payout_fee: null, source: "s1" } });
+  const noCod = carrier({ id: "gamma", name: "Gamma", cod: { available: false } });
+  const result = codFeesAll([carrier(), noCod, payout, cheap], { codRsd: 4500 });
+  assert.equal(result.ok, true);
+  // Alpha 180 (1.5% of 4,500 is 67.50, below the 180 minimum), Beta 100, Delta 67 + 50.
+  assert.deepEqual(result.lines.map((line) => [line.carrierId, line.status, line.feesPara]), [
+    ["beta", "priced", toPara(100)], ["delta", "priced", toPara(117)], ["alpha", "priced", toPara(180)], ["gamma", "not_allowed", undefined],
+  ]);
+  assert.equal(result.lines[3].reason, "No published cash-on-delivery service.");
+  const delta = result.lines[1];
+  const quoted = quoteCarrier(payout, request({ weightKg: 7, codRsd: 4500 }));
+  assert.deepEqual([delta.codFeePara, delta.codFeeRule, delta.payoutFeePara, delta.payoutFeeRule, delta.notes], [quoted.codFeePara, quoted.codFeeRule, quoted.payoutFeePara, quoted.payoutFeeRule, quoted.notes]);
+  assert.deepEqual(delta.sources, quoted.sources.filter((item) => item.what !== "shipping"));
+  const over = codFeesAll([carrier()], { codRsd: 200001 });
+  assert.equal(over.lines[0].status, "not_allowed");
+  assert.match(over.lines[0].reason, /200000/);
+  for (const codRsd of [0, -1, 1000001, "x", 1.005]) {
+    const refused = codFeesAll([carrier()], { codRsd });
+    assert.equal(refused.ok, false, String(codRsd));
+    assert.equal(refused.field, "codRsd");
+  }
 });
 
 test("validation refuses each bad field with its own reason and accepts the limits", () => {

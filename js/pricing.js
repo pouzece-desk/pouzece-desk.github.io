@@ -269,6 +269,55 @@ function lockerCheck(carrier, request, kg) {
 }
 
 /**
+ * Check whether a carrier takes a cash-on-delivery amount, from its published service and limit.
+ *
+ * :param carrier: A carrier from carriers.json.
+ * :param codRsd: The cash-on-delivery amount in RSD, more than 0.
+ * :return: null when it does, otherwise {status: "not_allowed", reason}.
+ */
+function codRefusal(carrier, codRsd) {
+  if (!carrier.cod || !carrier.cod.available) {
+    return { status: "not_allowed", reason: "No published cash-on-delivery service." };
+  }
+  if (carrier.cod.max_cod_rsd && codRsd > carrier.cod.max_cod_rsd) {
+    return { status: "not_allowed", reason: `Cash on delivery is limited to ${carrier.cod.max_cod_rsd} RSD.` };
+  }
+  return null;
+}
+
+/**
+ * Apply a carrier's cash-on-delivery and payout fees to an amount. Both depend on the amount
+ * alone, never on the parcel's weight, size or destination.
+ *
+ * :param carrier: A carrier from carriers.json that takes this amount (see codRefusal).
+ * :param codPara: The cash-on-delivery amount in para, more than 0.
+ * :return: {codFeePara, codFeeRule, payoutFeePara, payoutFeeRule, sources, notes}.
+ */
+export function codCharges(carrier, codPara) {
+  const cod = feeFor(carrier.cod.fee, codPara);
+  const out = {
+    codFeePara: cod.para,
+    codFeeRule: cod.rule,
+    payoutFeePara: 0,
+    payoutFeeRule: null,
+    sources: [{ what: "cod_fee", source: carrier.cod.source, ...evidence(feeEvidence(carrier.cod.fee, cod)) }],
+    notes: [],
+  };
+  if (carrier.cod.payout_fee) {
+    const payout = feeFor(carrier.cod.payout_fee, codPara);
+    out.payoutFeePara = payout.para;
+    out.payoutFeeRule = payout.rule;
+    out.sources.push({ what: "payout_fee", source: carrier.cod.payout_fee.source || carrier.cod.source, ...evidence(feeEvidence(carrier.cod.payout_fee, payout)) });
+    if (carrier.cod.payout_fee.payer) {
+      out.notes.push(`Payout fee is paid by: ${carrier.cod.payout_fee.payer}, per the carrier's terms.`);
+    }
+  } else {
+    out.notes.push("The carrier's published list has no separate fee for paying the collected money to your account; ask the carrier.");
+  }
+  return out;
+}
+
+/**
  * Price one carrier for a validated request.
  *
  * :param carrier: A carrier from carriers.json.
@@ -307,11 +356,9 @@ export function quoteCarrier(carrier, request) {
   if (!service) {
     return { ...line, status: "no_public_data", reason: "No published price for this delivery option." };
   }
-  if (request.codRsd > 0 && (!carrier.cod || !carrier.cod.available)) {
-    return { ...line, status: "not_allowed", reason: "No published cash-on-delivery service." };
-  }
-  if (request.codRsd > 0 && carrier.cod.max_cod_rsd && request.codRsd > carrier.cod.max_cod_rsd) {
-    return { ...line, status: "not_allowed", reason: `Cash on delivery is limited to ${carrier.cod.max_cod_rsd} RSD.` };
+  const refusal = request.codRsd > 0 ? codRefusal(carrier, request.codRsd) : null;
+  if (refusal) {
+    return { ...line, ...refusal };
   }
   const price = servicePrice(service, weight.kg);
   if (!price.ok) {
@@ -326,21 +373,15 @@ export function quoteCarrier(carrier, request) {
   line.payoutFeePara = 0;
   const codPara = toPara(request.codRsd);
   if (codPara > 0) {
-    const cod = feeFor(carrier.cod.fee, codPara);
-    line.codFeePara = cod.para;
-    line.codFeeRule = cod.rule;
-    line.sources.push({ what: "cod_fee", source: carrier.cod.source, ...evidence(feeEvidence(carrier.cod.fee, cod)) });
-    if (carrier.cod.payout_fee) {
-      const payout = feeFor(carrier.cod.payout_fee, codPara);
-      line.payoutFeePara = payout.para;
-      line.payoutFeeRule = payout.rule;
-      line.sources.push({ what: "payout_fee", source: carrier.cod.payout_fee.source || carrier.cod.source, ...evidence(feeEvidence(carrier.cod.payout_fee, payout)) });
-      if (carrier.cod.payout_fee.payer) {
-        line.notes.push(`Payout fee is paid by: ${carrier.cod.payout_fee.payer}, per the carrier's terms.`);
-      }
-    } else {
-      line.notes.push("The carrier's published list has no separate fee for paying the collected money to your account; ask the carrier.");
+    const charges = codCharges(carrier, codPara);
+    line.codFeePara = charges.codFeePara;
+    line.codFeeRule = charges.codFeeRule;
+    line.payoutFeePara = charges.payoutFeePara;
+    if (charges.payoutFeeRule) {
+      line.payoutFeeRule = charges.payoutFeeRule;
     }
+    line.sources.push(...charges.sources);
+    line.notes.push(...charges.notes);
   }
   line.totalPara = line.shippingPara + line.codFeePara + line.payoutFeePara;
   line.vatNote = carrier.vat ? carrier.vat.note : null;
@@ -372,4 +413,36 @@ export function quoteAll(carriers, input) {
     lines: [...priced, ...others],
     cheapestId: priced.length ? priced[0].carrierId : null,
   };
+}
+
+/**
+ * The cash-on-delivery and payout fees every carrier charges on one amount, without a parcel:
+ * they depend on the amount alone, so no weight or destination is needed.
+ *
+ * :param carriers: The carriers list from carriers.json.
+ * :param input: {codRsd}, validated here.
+ * :return: {ok: true, codRsd, lines} with the carriers that take it, lowest fees first, then
+ *     the ones that do not and why; or {ok: false, reason, field}.
+ */
+export function codFeesAll(carriers, input) {
+  const codRsd = Number(input.codRsd);
+  if (!Number.isFinite(codRsd) || codRsd <= 0 || codRsd > MAX_COD_RSD) {
+    return { ok: false, field: "codRsd", reason: `Enter the cash-on-delivery amount in RSD, more than 0 and at most ${MAX_COD_RSD.toLocaleString("en-US")}.` };
+  }
+  if (Math.round(codRsd * 100) !== codRsd * 100) {
+    return { ok: false, field: "codRsd", reason: "The cash-on-delivery amount can have at most 2 decimals (para)." };
+  }
+  const codPara = toPara(codRsd);
+  const lines = carriers.map((carrier) => {
+    const line = { carrierId: carrier.id, carrierName: carrier.name };
+    const refusal = codRefusal(carrier, codRsd);
+    if (refusal) {
+      return { ...line, ...refusal };
+    }
+    const charges = codCharges(carrier, codPara);
+    return { ...line, status: "priced", reason: null, ...charges, feesPara: charges.codFeePara + charges.payoutFeePara };
+  });
+  const priced = lines.filter((line) => line.status === "priced").sort((a, b) => a.feesPara - b.feesPara || a.carrierName.localeCompare(b.carrierName));
+  const others = lines.filter((line) => line.status !== "priced").sort((a, b) => a.carrierName.localeCompare(b.carrierName));
+  return { ok: true, codRsd, lines: [...priced, ...others] };
 }
