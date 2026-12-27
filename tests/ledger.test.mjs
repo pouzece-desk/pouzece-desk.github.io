@@ -10,6 +10,7 @@ import {
   App, AssistantMount, BASE, BELGRADE_TODAY, CLOSE_ACTION, DeskHarness, IRREVERSIBLE_ACTION, PARCEL_1_2KG,
   QUOTE_ACTION, READ_ACTION, StubElement, TOTALS_1_2KG,
 } from "./site_harness.mjs";
+import { Ledger } from "../js/ledger.js";
 
 /**
  * Checks for the ledger, the bridge and the page's own forms.
@@ -303,6 +304,18 @@ class LedgerTest {
     assert.equal(before.state.ledger.latest.length, 20);
     assert.equal(before.state.ledger.latest[0].reference, "Fill last");
   }
+
+  /**
+   * Order numbers pass and phone numbers or emails are refused, in the ways Serbian sellers write them.
+   */
+  static testReferenceKeepsOrderNumbersAndRefusesContacts() {
+    for (const reference of ["INV 2026 0042", "2026/12/0042", "Order 1042", "1000012345", "WEB-77 381", "0042 1234"]) {
+      assert.equal(Ledger.checkReference(reference).ok, true, reference);
+    }
+    for (const reference of ["064 123 4567", "011/123-4567", "+381 64 1234567", "00381641234567", "381641234567", "Order 1042 064 123 4567", "tel 0641234567", "buyer@example.com"]) {
+      assert.equal(Ledger.checkReference(reference).ok, false, reference);
+    }
+  }
 }
 
 test("close_ledger_entry needs confirmation and a decline changes nothing", LedgerTest.testCloseNeedsConfirmation);
@@ -312,5 +325,6 @@ test("an approved close stores the same record as the page's button", LedgerTest
 test("the bridge shares no ledger data", LedgerTest.testBridgeSharesNoLedgerData);
 test("ledger entries use the Belgrade date", LedgerTest.testEntriesUseBelgradeDate);
 test("the page's own forms show the site's refusals", LedgerTest.testPageFormsShowRefusals);
+test("references keep order numbers and refuse phone numbers and emails", LedgerTest.testReferenceKeepsOrderNumbersAndRefusesContacts);
 // This one fills the ledger for good, so it runs last.
 test("a full ledger refuses record_parcel", LedgerTest.testFullLedgerRefusesRecord);

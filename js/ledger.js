@@ -69,6 +69,41 @@ export class Ledger {
   }
 
   /**
+   * Tell whether text holds something written like a phone number.
+   *
+   * A run of digits, spaces, dots, slashes and dashes counts as a phone number when it starts
+   * the way numbers are dialled: "+", "00", a Serbian trunk "0" with at least 9 digits
+   * (011 123 4567, 064 123 4567), or the country code 381 with at least 11 digits.
+   * Order numbers such as "INV 2026 0042" or "2026/12/0042" start with another digit and pass;
+   * an order number that itself starts with 0 and has 9 or more digits is refused as phone-like.
+   *
+   * :param value: Normalised reference text.
+   * :return: True when the text holds a phone-like run.
+   */
+  static looksLikePhone(value) {
+    const runs = value.match(/\+?\d[\d\s./-]*\d/g) ?? [];
+    // A phone number can follow an order number in the same run ("1042 064 123 4567"),
+    // so each group start inside a run is tried as the start of a number.
+    const starts = runs.flatMap((run) => {
+      const groups = run.split(/[\s./-]+/);
+      return groups.map((_, index) => groups.slice(index).join(" "));
+    });
+    return starts.some((run) => {
+      const digits = run.replace(/\D/g, "");
+      if (run.startsWith("+")) {
+        return digits.length >= 8;
+      }
+      if (digits.startsWith("00")) {
+        return digits.length >= 10;
+      }
+      if (digits.startsWith("381")) {
+        return digits.length >= 11;
+      }
+      return digits.startsWith("0") && digits.length >= 9;
+    });
+  }
+
+  /**
    * Normalise a seller reference.
    *
    * :param reference: Free text from the seller, such as "Order 1042".
@@ -82,7 +117,7 @@ export class Ledger {
     if (value.length > MAX_REFERENCE_LENGTH) {
       return { ok: false, field: "reference", reason: `Keep the reference to ${MAX_REFERENCE_LENGTH} characters.` };
     }
-    if (/@|\+?\d[\d\s/-]{7,}\d/.test(value)) {
+    if (value.includes("@") || Ledger.looksLikePhone(value)) {
       return { ok: false, field: "reference", reason: "Use your order number, not the buyer's email or phone number: the ledger keeps no personal data." };
     }
     return { ok: true, value };
