@@ -1,6 +1,7 @@
 // The seller's cash-on-delivery ledger: one entry per parcel sent with pouzece, kept in this
 // browser only. Entries are append-only by design, like a cash book: an entry cannot be
 // edited or deleted, only moved forward from "awaiting" to "paid_out" or "returned".
+import { belgradeToday } from "./format.js";
 
 /** Statuses an entry can have, in the only order they can move. */
 export const LEDGER_STATUSES = Object.freeze(["awaiting", "paid_out", "returned"]);
@@ -132,7 +133,7 @@ export class Ledger {
       payoutFeePara: fields.payoutFeePara,
       totalPara: fields.totalPara,
       status: "awaiting",
-      recordedOn: now.toISOString().slice(0, 10),
+      recordedOn: belgradeToday(now),
       closedOn: null,
     };
     this.entries.push(entry);
@@ -161,7 +162,7 @@ export class Ledger {
       return { ok: false, field: "status", reason: `${id} is already ${entry.status.replace("_", " ")} and cannot change.` };
     }
     entry.status = status;
-    entry.closedOn = now.toISOString().slice(0, 10);
+    entry.closedOn = belgradeToday(now);
     this.save();
     return { ...entry };
   }

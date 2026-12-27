@@ -3,6 +3,7 @@
 // Every action wraps a method of the page object, so the assistant and the page's own
 // forms follow one set of rules. Nothing here sends data anywhere.
 import { App } from "./js/desk-page.js";
+import { MAX_REFERENCE_LENGTH } from "./js/ledger.js";
 
 /** Argument schemas shared by the quote and record actions. */
 const PARCEL_PROPERTIES = {
@@ -77,7 +78,7 @@ class SiteActions {
         properties: {
           carrierId: { type: "string", enum: App.page.carrierIds(), description: "Carrier id from website_quote_parcel." },
           ...PARCEL_PROPERTIES,
-          reference: { type: "string", minLength: 1, maxLength: 60, description: "The seller's own reference, such as an order number." },
+          reference: { type: "string", minLength: 1, maxLength: MAX_REFERENCE_LENGTH, description: "The seller's own reference, such as an order number." },
           expectedTotalPara: { type: "integer", minimum: 0, maximum: 100000000, description: "totalPara of this carrier from website_quote_parcel in this turn." },
         },
       },

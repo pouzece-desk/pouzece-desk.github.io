@@ -120,10 +120,11 @@ export class DeskPage {
    */
   showQuote(input) {
     const result = this.quote(input);
-    this.clearFormError();
     if (!result.ok) {
+      // A refused call changes nothing, so a message about the visitor's own input stays.
       return result;
     }
+    this.clearFormError();
     this.lastQuote = result;
     this.fillForm(result.request);
     this.renderQuote();
