@@ -2,7 +2,7 @@
 // amounts worked out by hand, independently of the real price lists.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { codFeesAll, quoteAll, quoteCarrier, validateQuoteInput, chargeableWeight, servicePrice, feeFor, fittingCompartment, toPara } from "../js/pricing.js";
+import { codFeesAll, codParaOf, quoteAll, quoteCarrier, validateQuoteInput, chargeableWeight, servicePrice, feeFor, fittingCompartment, toPara } from "../js/pricing.js";
 
 const BANDS = [
   { max_kg: 0.5, price_rsd: 420, quote: "a" },
@@ -152,4 +152,31 @@ test("validation refuses each bad field with its own reason and accepts the limi
   assert.equal(validateQuoteInput({ weightKg: 1, codRsd: 0, destination: "moon" }).field, "destination");
   assert.equal(validateQuoteInput({ weightKg: 1, codRsd: 0, destination: "address", lengthCm: 10 }).field, "widthCm");
   assert.equal(validateQuoteInput({ weightKg: 1, codRsd: 0, destination: "address", lengthCm: 10, widthCm: 10, heightCm: 301 }).field, "heightCm");
+});
+
+test("a cash-on-delivery amount of up to 2 decimals is taken by the quote and the fees alone, whatever its floating point", () => {
+  // 19.99 * 100 is 1998.9999999999998: an exact comparison refused it, and one amount in eight up to 10,000 RSD with it.
+  const PARCEL = { weightKg: 1, destination: "address" };
+  for (const [codRsd, para] of [[19.99, 1999], [0.29, 29], [1.15, 115], [0.07, 7], [4500, 450000]]) {
+    assert.equal(codParaOf(codRsd), para, `${codRsd} RSD`);
+    assert.equal(validateQuoteInput({ ...PARCEL, codRsd }).ok, true, `quote ${codRsd} RSD`);
+    const fees = codFeesAll([carrier()], { codRsd });
+    assert.equal(fees.ok, true, `fees ${codRsd} RSD`);
+    assert.equal(fees.lines[0].feesPara, feeFor(carrier().cod.fee, para).para, `fee of ${codRsd} RSD`);
+  }
+  for (const codRsd of [1.234, 0.001, 19.995]) {
+    assert.equal(codParaOf(codRsd), null, `${codRsd} RSD`);
+    assert.equal(validateQuoteInput({ ...PARCEL, codRsd }).reason, "The cash-on-delivery amount can have at most 2 decimals (para).");
+    assert.equal(codFeesAll([carrier()], { codRsd }).reason, "The cash-on-delivery amount can have at most 2 decimals (para).");
+  }
+  // Every amount from 0.01 to 10,000.00 RSD, typed as the visitor types it.
+  const refused = [];
+  for (let para = 1; para <= 1000000; para++) {
+    const codRsd = Number((para / 100).toFixed(2));
+    if (codParaOf(codRsd) !== para || !validateQuoteInput({ ...PARCEL, codRsd }).ok || !codFeesAll([carrier()], { codRsd }).ok) {
+      refused.push(codRsd);
+    }
+  }
+  assert.deepEqual(refused.slice(0, 5), []);
+  assert.equal(refused.length, 0);
 });

@@ -32,6 +32,20 @@ export function toPara(rsd) {
 }
 
 /**
+ * A cash-on-delivery amount in para, or null when it has more than 2 decimals.
+ *
+ * 19.99 * 100 is 1998.9999999999998 in floating point, so the amount is compared with its rounded
+ * para within a tolerance far below one para rather than exactly.
+ *
+ * :param codRsd: The amount in RSD, a finite number.
+ * :return: The amount in para (integer), or null.
+ */
+export function codParaOf(codRsd) {
+  const para = Math.round(codRsd * 100);
+  return Math.abs(para - codRsd * 100) > 1e-6 ? null : para;
+}
+
+/**
  * Round a weight to grams so that 0.1 + 0.2 style float noise never moves a band.
  *
  * :param kg: Weight in kg.
@@ -56,7 +70,7 @@ export function validateQuoteInput(input) {
   if (!Number.isFinite(codRsd) || codRsd < 0 || codRsd > MAX_COD_RSD) {
     return { ok: false, field: "codRsd", reason: `Enter the cash-on-delivery amount in RSD, from 0 to ${MAX_COD_RSD.toLocaleString("en-US")}. Use 0 for a prepaid parcel.` };
   }
-  if (Math.round(codRsd * 100) !== codRsd * 100) {
+  if (codParaOf(codRsd) === null) {
     return { ok: false, field: "codRsd", reason: "The cash-on-delivery amount can have at most 2 decimals (para)." };
   }
   if (!DESTINATIONS.includes(input.destination)) {
@@ -429,10 +443,10 @@ export function codFeesAll(carriers, input) {
   if (!Number.isFinite(codRsd) || codRsd <= 0 || codRsd > MAX_COD_RSD) {
     return { ok: false, field: "codRsd", reason: `Enter the cash-on-delivery amount in RSD, more than 0 and at most ${MAX_COD_RSD.toLocaleString("en-US")}.` };
   }
-  if (Math.round(codRsd * 100) !== codRsd * 100) {
+  const codPara = codParaOf(codRsd);
+  if (codPara === null) {
     return { ok: false, field: "codRsd", reason: "The cash-on-delivery amount can have at most 2 decimals (para)." };
   }
-  const codPara = toPara(codRsd);
   const lines = carriers.map((carrier) => {
     const line = { carrierId: carrier.id, carrierName: carrier.name };
     const refusal = codRefusal(carrier, codRsd);
