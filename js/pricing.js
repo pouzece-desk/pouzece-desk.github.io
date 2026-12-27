@@ -128,7 +128,8 @@ export function servicePrice(service, kg) {
   }
   const over = service.over_max;
   const last = bands[bands.length - 1];
-  if (over && last && kg > over.from_kg && kg <= over.to_kg) {
+  const overLimit = over && (over.to_kg === null || over.to_kg === undefined) ? MAX_WEIGHT_KG : over ? over.to_kg : 0;
+  if (over && last && kg > over.from_kg && kg <= overLimit) {
     const extraKg = Math.ceil(roundKg(kg - over.from_kg));
     const base = bands.find((band) => band.max_kg === over.from_kg) || last;
     return {
@@ -139,7 +140,7 @@ export function servicePrice(service, kg) {
       over,
     };
   }
-  const limit = over ? over.to_kg : last ? last.max_kg : 0;
+  const limit = over ? overLimit : last ? last.max_kg : 0;
   return { ok: false, reason: `Above the heaviest published price (${limit} kg) for this service.` };
 }
 
@@ -306,6 +307,9 @@ export function quoteCarrier(carrier, request) {
       line.payoutFeePara = payout.para;
       line.payoutFeeRule = payout.rule;
       line.sources.push({ what: "payout_fee", source: carrier.cod.payout_fee.source || carrier.cod.source, quote: carrier.cod.payout_fee.quote || null });
+      if (carrier.cod.payout_fee.payer) {
+        line.notes.push(`Payout fee is paid by: ${carrier.cod.payout_fee.payer}, per the carrier's terms.`);
+      }
     } else {
       line.notes.push("The carrier's published list has no separate fee for paying the collected money to your account; ask the carrier.");
     }
