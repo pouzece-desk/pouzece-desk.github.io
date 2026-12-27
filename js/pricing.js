@@ -1,6 +1,7 @@
 // Pure pricing rules for cash-on-delivery parcels, computed from published carrier price lists.
 // No DOM and no storage here, so the page, the assistant actions and the Node tests share
 // exactly the same arithmetic. All money is handled in para (1 RSD = 100 para) as integers.
+import { rsd as formatRsd } from "./format.js";
 
 /** Destinations a seller can choose for the parcel. */
 export const DESTINATIONS = Object.freeze(["address", "parcel_locker", "post_office"]);
@@ -29,6 +30,17 @@ export const MAX_SIDE_CM = 300;
  */
 export function toPara(rsd) {
   return Math.round(Number(rsd) * 100);
+}
+
+/**
+ * An amount from carriers.json in RSD, written the way the page writes every amount, so a
+ * rule in words reads like the amounts next to it: "5,000 RSD".
+ *
+ * :param rsd: Amount in RSD.
+ * :return: The amount as text.
+ */
+function money(rsd) {
+  return formatRsd(toPara(rsd));
 }
 
 /**
@@ -150,7 +162,7 @@ export function servicePrice(service, kg) {
       ok: true,
       para: toPara(base.price_rsd) + extraKg * toPara(over.per_kg_rsd),
       band: base,
-      rule: `${base.price_rsd} RSD up to ${base.max_kg} kg + ${extraKg} kg x ${over.per_kg_rsd} RSD`,
+      rule: `${money(base.price_rsd)} up to ${base.max_kg} kg + ${extraKg} kg x ${money(over.per_kg_rsd)}`,
       over,
     };
   }
@@ -167,14 +179,14 @@ export function servicePrice(service, kg) {
  */
 export function feeFor(fee, codPara) {
   if (fee.type === "fixed") {
-    return { para: toPara(fee.fixed_rsd), rule: `${fee.fixed_rsd} RSD fixed` };
+    return { para: toPara(fee.fixed_rsd), rule: `${money(fee.fixed_rsd)} fixed` };
   }
   if (fee.type === "percent_with_min") {
     const percentPara = Math.round((codPara * fee.percent) / 100);
     const minPara = toPara(fee.min_rsd || 0);
     return percentPara >= minPara
       ? { para: percentPara, rule: `${fee.percent}% of the amount` }
-      : { para: minPara, rule: `minimum ${fee.min_rsd} RSD (${fee.percent}% would be less)` };
+      : { para: minPara, rule: `minimum ${money(fee.min_rsd)} (${fee.percent}% would be less)` };
   }
   if (fee.type === "percent") {
     return { para: Math.round((codPara * fee.percent) / 100), rule: `${fee.percent}% of the amount` };
@@ -186,13 +198,13 @@ export function feeFor(fee, codPara) {
         continue;
       }
       if (tier.fixed_rsd !== undefined) {
-        return { para: toPara(tier.fixed_rsd), rule: `${tier.fixed_rsd} RSD fixed (amount up to ${tier.up_to_rsd} RSD)`, tier };
+        return { para: toPara(tier.fixed_rsd), rule: `${money(tier.fixed_rsd)} fixed (amount up to ${money(tier.up_to_rsd)})`, tier };
       }
       const percentPara = Math.round((codPara * tier.percent) / 100);
       const minPara = toPara(tier.min_rsd || 0);
       return percentPara >= minPara
-        ? { para: percentPara, rule: `${tier.percent}% of the amount (above ${tier.above_rsd} RSD)`, tier }
-        : { para: minPara, rule: `minimum ${tier.min_rsd} RSD`, tier };
+        ? { para: percentPara, rule: `${tier.percent}% of the amount (above ${money(tier.above_rsd)})`, tier }
+        : { para: minPara, rule: `minimum ${money(tier.min_rsd)}`, tier };
     }
   }
   throw new Error(`Unknown fee rule: ${JSON.stringify(fee)}`);

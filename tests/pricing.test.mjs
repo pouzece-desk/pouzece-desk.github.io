@@ -190,3 +190,12 @@ test("amounts read the English way on the English page: a comma between thousand
   assert.equal(rsd(5000), "50 RSD");
   assert.equal(rsd(7), "0.07 RSD");
 });
+
+test("a fee rule in words writes its amounts like the amounts next to it", () => {
+  const tiered = { type: "tiered", tiers: [{ up_to_rsd: 5000, fixed_rsd: 50 }, { above_rsd: 5000, percent: 1, min_rsd: 1000 }] };
+  assert.equal(feeFor(tiered, toPara(4500)).rule, "50 RSD fixed (amount up to 5,000 RSD)");
+  assert.equal(feeFor(tiered, toPara(150000)).rule, "1% of the amount (above 5,000 RSD)");
+  assert.equal(feeFor(tiered, toPara(6000)).rule, "minimum 1,000 RSD");
+  assert.equal(feeFor({ type: "fixed", fixed_rsd: 1250 }, 0).rule, "1,250 RSD fixed");
+  assert.equal(feeFor({ type: "percent_with_min", percent: 2, min_rsd: 1500 }, toPara(1000)).rule, "minimum 1,500 RSD (2% would be less)");
+});
