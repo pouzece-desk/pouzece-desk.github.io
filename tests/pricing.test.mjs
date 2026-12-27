@@ -1,0 +1,130 @@
+// Pricing rules on hand-made carriers, so every rule and boundary is checked against
+// amounts worked out by hand, independently of the real price lists.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { quoteAll, quoteCarrier, validateQuoteInput, chargeableWeight, servicePrice, feeFor, fittingCompartment, toPara } from "../js/pricing.js";
+
+const BANDS = [
+  { max_kg: 0.5, price_rsd: 420, quote: "a" },
+  { max_kg: 1, price_rsd: 450, quote: "b" },
+  { max_kg: 2, price_rsd: 500, quote: "c" },
+  { max_kg: 20, price_rsd: 1100, quote: "d" },
+];
+
+function carrier(overrides = {}) {
+  return {
+    id: "alpha",
+    name: "Alpha",
+    services: [
+      { id: "next_day_address", label_en: "Next day to address", bands: BANDS, over_max: { from_kg: 20, to_kg: 50, per_kg_rsd: 60, quote: "e" }, source: "s1" },
+    ],
+    volumetric: null,
+    surcharges: [],
+    cod: { available: true, fee: { type: "percent_with_min", percent: 1.5, min_rsd: 180, quote: "f" }, payout_fee: null, max_cod_rsd: 200000, source: "s1" },
+    parcel_locker: { exists: true, cod_allowed: true, max_kg: 20, box_sizes_cm: [[14, 44, 47], [29, 44, 47], [44, 44, 47]], same_price_as_address: true, source: "s1" },
+    vat: { prices_include_vat: true, note: "Prices include VAT." },
+    ...overrides,
+  };
+}
+
+const request = (fields) => validateQuoteInput({ weightKg: 1, codRsd: 0, destination: "address", ...fields }).value;
+
+test("band boundaries: the exact band limit stays in the band, a gram more moves up", () => {
+  const service = carrier().services[0];
+  assert.equal(servicePrice(service, 0.5).para, toPara(420));
+  assert.equal(servicePrice(service, 0.501).para, toPara(450));
+  assert.equal(servicePrice(service, 2).para, toPara(500));
+  assert.equal(servicePrice(service, 2.001).para, toPara(1100));
+  assert.equal(servicePrice(service, 20).para, toPara(1100));
+});
+
+test("over the last band: each started kg above 20 adds 60 RSD, up to 50 kg", () => {
+  const service = carrier().services[0];
+  assert.equal(servicePrice(service, 20.001).para, toPara(1100 + 60));
+  assert.equal(servicePrice(service, 21).para, toPara(1100 + 60));
+  assert.equal(servicePrice(service, 21.2).para, toPara(1100 + 2 * 60));
+  assert.equal(servicePrice(service, 50).para, toPara(1100 + 30 * 60));
+  assert.equal(servicePrice(service, 50.001).ok, false);
+});
+
+test("fees: percent with a minimum, fixed, and tiers on both sides of the threshold", () => {
+  const percent = { type: "percent_with_min", percent: 1.5, min_rsd: 180 };
+  assert.equal(feeFor(percent, toPara(11999)).para, toPara(180));
+  assert.equal(feeFor(percent, toPara(12000)).para, toPara(180));
+  assert.equal(feeFor(percent, toPara(12001)).para, Math.round(toPara(12001) * 0.015));
+  assert.equal(feeFor(percent, toPara(20000)).para, toPara(300));
+  assert.equal(feeFor({ type: "fixed", fixed_rsd: 67 }, toPara(99999)).para, toPara(67));
+  const tiered = { type: "tiered", tiers: [{ up_to_rsd: 10000, fixed_rsd: 216 }, { above_rsd: 10000, percent: 2.16 }] };
+  assert.equal(feeFor(tiered, toPara(10000)).para, toPara(216));
+  assert.equal(feeFor(tiered, toPara(10000.01)).para, Math.round(toPara(10000.01) * 0.0216));
+  assert.equal(feeFor(tiered, toPara(25000)).para, toPara(540));
+});
+
+test("volumetric weight wins only when it is larger, and only with a full box size", () => {
+  const rule = { divisor: 4000, applies_from_kg: null };
+  assert.deepEqual(chargeableWeight(1, null, rule).kg, 1);
+  assert.match(chargeableWeight(1, null, rule).note, /volumetric/);
+  assert.equal(chargeableWeight(1, [40, 30, 20], rule).kg, 6);
+  assert.equal(chargeableWeight(1, [40, 30, 20], rule).basis, "volumetric");
+  assert.equal(chargeableWeight(7, [40, 30, 20], rule).kg, 7);
+  const fromTwo = { divisor: 5000, applies_from_kg: 2 };
+  assert.equal(chargeableWeight(1, [20, 20, 20], fromTwo).kg, 1);
+  assert.equal(chargeableWeight(1, [30, 30, 20], fromTwo).kg, 3.6);
+});
+
+test("a parcel locker takes only parcels that fit a compartment, in any orientation", () => {
+  const boxes = [[14, 44, 47], [29, 44, 47]];
+  assert.deepEqual(fittingCompartment([47, 44, 14], boxes), [14, 44, 47]);
+  assert.deepEqual(fittingCompartment([20, 40, 40], boxes), [29, 44, 47]);
+  assert.equal(fittingCompartment([30, 45, 40], boxes), null);
+});
+
+test("locker rules: no public data is never reported as forbidden", () => {
+  const unknown = carrier({ parcel_locker: null });
+  assert.equal(quoteCarrier(unknown, request({ destination: "parcel_locker" })).status, "no_public_data");
+  const noCodInfo = carrier({ parcel_locker: { exists: true, cod_allowed: null, max_kg: 20, box_sizes_cm: [], same_price_as_address: true } });
+  assert.equal(quoteCarrier(noCodInfo, request({ destination: "parcel_locker", codRsd: 1000 })).status, "no_public_data");
+  assert.equal(quoteCarrier(noCodInfo, request({ destination: "parcel_locker", codRsd: 0 })).status, "priced");
+  const noCod = carrier({ parcel_locker: { exists: true, cod_allowed: false, max_kg: 20, box_sizes_cm: [], same_price_as_address: true } });
+  assert.equal(quoteCarrier(noCod, request({ destination: "parcel_locker", codRsd: 1000 })).status, "not_allowed");
+  assert.equal(quoteCarrier(carrier(), request({ destination: "parcel_locker", weightKg: 20.5 })).status, "not_allowed");
+  assert.equal(quoteCarrier(carrier(), request({ destination: "parcel_locker", lengthCm: 50, widthCm: 50, heightCm: 50 })).status, "not_allowed");
+});
+
+test("a full quote line adds shipping and the cash-on-delivery fee, with sources", () => {
+  const line = quoteCarrier(carrier(), request({ weightKg: 1.2, codRsd: 4500 }));
+  assert.equal(line.status, "priced");
+  assert.equal(line.shippingPara, toPara(500));
+  assert.equal(line.codFeePara, toPara(180));
+  assert.equal(line.payoutFeePara, 0);
+  assert.equal(line.totalPara, toPara(680));
+  assert.deepEqual(line.sources.map((item) => item.what), ["shipping", "cod_fee"]);
+  assert.ok(line.notes.some((note) => /paying the collected money/.test(note)));
+});
+
+test("cash on delivery above the published maximum is refused with the limit", () => {
+  const line = quoteCarrier(carrier(), request({ codRsd: 200001 }));
+  assert.equal(line.status, "not_allowed");
+  assert.match(line.reason, /200000/);
+});
+
+test("ranking puts the cheapest priced carrier first and the others after it", () => {
+  const cheap = carrier({ id: "beta", name: "Beta", cod: { available: true, fee: { type: "fixed", fixed_rsd: 67 }, payout_fee: null, source: "s1" } });
+  const none = carrier({ id: "gamma", name: "Gamma", services: [] });
+  const result = quoteAll([carrier(), none, cheap], { weightKg: 1, codRsd: 4500, destination: "address" });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.lines.map((line) => line.carrierId), ["beta", "alpha", "gamma"]);
+  assert.equal(result.cheapestId, "beta");
+});
+
+test("validation refuses each bad field with its own reason and accepts the limits", () => {
+  assert.equal(validateQuoteInput({ weightKg: 0, codRsd: 0, destination: "address" }).field, "weightKg");
+  assert.equal(validateQuoteInput({ weightKg: 100.001, codRsd: 0, destination: "address" }).field, "weightKg");
+  assert.equal(validateQuoteInput({ weightKg: 100, codRsd: 0, destination: "address" }).ok, true);
+  assert.equal(validateQuoteInput({ weightKg: 1, codRsd: -1, destination: "address" }).field, "codRsd");
+  assert.equal(validateQuoteInput({ weightKg: 1, codRsd: 1000000, destination: "address" }).ok, true);
+  assert.equal(validateQuoteInput({ weightKg: 1, codRsd: 10.001, destination: "address" }).field, "codRsd");
+  assert.equal(validateQuoteInput({ weightKg: 1, codRsd: 0, destination: "moon" }).field, "destination");
+  assert.equal(validateQuoteInput({ weightKg: 1, codRsd: 0, destination: "address", lengthCm: 10 }).field, "widthCm");
+  assert.equal(validateQuoteInput({ weightKg: 1, codRsd: 0, destination: "address", lengthCm: 10, widthCm: 10, heightCm: 301 }).field, "heightCm");
+});

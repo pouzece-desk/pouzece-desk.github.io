@@ -1,0 +1,84 @@
+{
+  "brand": "Pouzece Desk Assistant",
+  "networks": [
+    {
+      "name": "pouzece_desk",
+      "front_man": "pouzece_desk_assistant",
+      "hocon": "./pouzece_desk.network.json",
+      "description": "Compare what a cash-on-delivery parcel costs with Serbian carriers, with a source for every number, and keep a ledger of money still with carriers.",
+      "tags": [
+        "agentified-website",
+        "logistics",
+        "cash-on-delivery",
+        "serbia"
+      ],
+      "sample_queries": [
+        "What does a 1.2 kg parcel with 4,500 RSD cash on delivery to the buyer's address cost with each carrier?",
+        "Which carriers can deliver a 3 kg box of 30 x 20 x 15 cm with 12,000 RSD cash on delivery to a parcel locker?",
+        "Why is the cash-on-delivery fee different between carriers for a 25,000 RSD order? Show the sources.",
+        "Record a 0.8 kg parcel with 2,990 RSD cash on delivery to an address, with the cheapest carrier, under my order number 1042.",
+        "How much money is still with carriers in my ledger?",
+        "Book a courier pickup for tomorrow morning."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "pouzece_desk",
+    "front_man": "pouzece_desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "pouzece_desk",
+        "front_man": "pouzece_desk_assistant",
+        "aliases": [
+          "pouzece_desk",
+          "pouzece_desk_assistant"
+        ],
+        "url": "pouzece_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "quote_parcel",
+      "show_quote_on_page",
+      "record_parcel",
+      "close_ledger_entry"
+    ]
+  }
+}

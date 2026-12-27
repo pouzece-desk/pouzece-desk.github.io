@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Compare what a cash-on-delivery parcel costs with five Serbian carriers, from the price lists they file with the regulator. Every number links to its source. Keep a ledger of the money still on its way to you.">
+    <title>Pouzece Desk · Cash-on-delivery costs for Serbian online sellers</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#quote">Skip to the calculator</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="./" aria-label="Pouzece Desk, home">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="8" width="26" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3 14h26M12 8V5.5A1.5 1.5 0 0 1 13.5 4h5A1.5 1.5 0 0 1 20 5.5V8" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="20.5" r="2.6" fill="currentColor"/></svg>
+          <span>Pouzece Desk</span>
+        </a>
+        <nav aria-label="Main">
+          <a href="#quote">Compare</a>
+          <a href="#ledger">Ledger</a>
+          <a href="#sources">Sources</a>
+          <a href="#assistant">Ask</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap">
+          <h1>What a cash-on-delivery parcel really costs you.</h1>
+          <p class="lede">Most online orders in Serbia are paid in cash to the courier (pouzeće). Shipping, the collection fee and the payout to your account add up differently at every carrier. Compare them from the price lists carriers file with the regulator, with a link to the source of every number.</p>
+        </div>
+      </section>
+
+      <section id="quote" class="section" aria-labelledby="quote-heading">
+        <div class="wrap quote-grid">
+          <form id="quote-form" class="card quote-form" novalidate aria-labelledby="quote-heading">
+            <h2 id="quote-heading">Compare carriers</h2>
+            <div class="field">
+              <label for="q-weight">Weight</label>
+              <div class="input-unit"><input id="q-weight" name="weight" type="number" inputmode="decimal" min="0.001" max="100" step="0.001" required value="1.2"><span>kg</span></div>
+            </div>
+            <div class="field">
+              <label for="q-cod">Cash on delivery</label>
+              <div class="input-unit"><input id="q-cod" name="cod" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="4500"><span>RSD</span></div>
+              <p class="hint">What the buyer pays the courier. Use 0 for a prepaid parcel.</p>
+            </div>
+            <fieldset class="field">
+              <legend>Delivery to</legend>
+              <div class="segmented">
+                <input type="radio" id="q-dest-address" name="destination" value="address" checked><label for="q-dest-address">Address</label>
+                <input type="radio" id="q-dest-parcel_locker" name="destination" value="parcel_locker"><label for="q-dest-parcel_locker">Parcel locker</label>
+                <input type="radio" id="q-dest-post_office" name="destination" value="post_office"><label for="q-dest-post_office">Post office</label>
+              </div>
+            </fieldset>
+            <fieldset class="field">
+              <legend>Box size <span class="optional">optional</span></legend>
+              <div class="dims">
+                <label class="sr-only" for="q-length">Length in cm</label><input id="q-length" type="number" inputmode="decimal" min="1" max="300" placeholder="L">
+                <span aria-hidden="true">×</span>
+                <label class="sr-only" for="q-width">Width in cm</label><input id="q-width" type="number" inputmode="decimal" min="1" max="300" placeholder="W">
+                <span aria-hidden="true">×</span>
+                <label class="sr-only" for="q-height">Height in cm</label><input id="q-height" type="number" inputmode="decimal" min="1" max="300" placeholder="H">
+                <span class="unit">cm</span>
+              </div>
+              <p class="hint">Needed for volumetric weight and parcel locker compartments.</p>
+            </fieldset>
+            <p id="quote-error" class="error" role="alert" hidden></p>
+            <button class="btn btn--primary" type="submit">Compare</button>
+          </form>
+
+          <div id="quote-results" class="results" tabindex="-1" aria-live="polite">
+            <div class="results-empty">
+              <p class="results-empty-title">Every carrier, one comparison</p>
+              <p>Enter the parcel and press Compare. You will see shipping, the cash-on-delivery fee and the payout fee for each carrier, cheapest first, and what the published rules do not allow.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ledger" class="section section--tint" aria-labelledby="ledger-heading">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 id="ledger-heading" tabindex="-1">Cash-on-delivery ledger</h2>
+              <p>Money you collect with pouzeće stays with the carrier until it pays you out. Record each parcel to see what is still on its way. Kept only in this browser. Entries cannot be deleted, like a cash book.</p>
+            </div>
+            <button id="ledger-export" class="btn btn--ghost" type="button">Export CSV</button>
+          </div>
+          <div class="stats">
+            <div class="stat"><p class="stat-label">Still with carriers</p><p id="ledger-awaiting" class="stat-value">0 RSD</p><p id="ledger-awaiting-count" class="stat-sub">0 parcels awaiting payout</p></div>
+            <div class="stat"><p class="stat-label">Paid out to you</p><p id="ledger-paid" class="stat-value">0 RSD</p></div>
+            <div class="stat"><p class="stat-label">Carrier charges recorded</p><p id="ledger-charges" class="stat-value">0 RSD</p></div>
+          </div>
+          <p id="ledger-error" class="error" role="alert" hidden></p>
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">Recorded parcels, newest first</caption>
+              <thead><tr><th scope="col">Entry</th><th scope="col">Your reference</th><th scope="col">Carrier</th><th scope="col" class="num">Cash on delivery</th><th scope="col" class="num">Charges</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="ledger-rows"></tbody>
+            </table>
+            <p id="ledger-empty" class="table-empty">No parcels yet. Compare carriers, then choose Record in ledger.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="sources" class="section" aria-labelledby="sources-heading">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 id="sources-heading">Sources</h2>
+              <p>Every price here comes from a carrier's price list in the regulator's public register (RATEL, ceneusluga.rs) or from the carrier's own website. Retrieved <span id="sources-asof"></span>. Carriers change prices: check the linked document before you rely on a number.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <caption class="sr-only">Documents used for each carrier</caption>
+              <thead><tr><th scope="col">Carrier</th><th scope="col">Document</th><th scope="col">Published by</th><th scope="col" class="num">Document date</th></tr></thead>
+              <tbody id="sources-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="assistant" class="section section--tint assistant" aria-labelledby="assistant-heading">
+        <div class="wrap">
+          <h2 id="assistant-heading">Ask the desk</h2>
+          <p>Describe the parcel in your own words. The assistant compares carriers with the same rules as the calculator, explains each fee with its source, and records parcels in your ledger after you confirm.</p>
+          <p class="assistant-note">Your messages and this page's data go to the AI provider you choose in the settings below, with your own key. You confirm anything that cannot be undone before it happens.</p>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <p>Pouzece Desk is an independent open-source tool. It is not affiliated with any carrier or with the regulator. It sends nothing to carriers and creates no shipments.</p>
+        <p><a href="https://github.com/DmitruNS/pouzece-desk" rel="noopener">Source code</a> · <a href="agent-manifest.json">Agent manifest</a> · <a href="data/carriers.json">Open data</a></p>
+      </div>
+    </footer>
+
+    <dialog id="record-dialog" class="record-dialog" aria-labelledby="record-title">
+      <form id="record-form" novalidate>
+        <h2 id="record-title">Record this parcel?</h2>
+        <p id="record-summary" class="record-summary"></p>
+        <p>The entry goes into this browser's ledger and cannot be deleted later. You can mark it paid out or returned.</p>
+        <div class="field">
+          <label for="record-reference">Your reference</label>
+          <input id="record-reference" type="text" maxlength="40" autocomplete="off" placeholder="Order 1042">
+          <p class="hint">Your order number. No buyer names, emails or phone numbers.</p>
+        </div>
+        <p id="record-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="btn btn--primary" type="submit">Record parcel</button>
+          <button id="record-cancel" class="btn btn--ghost" type="button">Don't record</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
