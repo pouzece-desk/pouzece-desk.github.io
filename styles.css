@@ -26,7 +26,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .terms-card--fresh { animation: none; } }
 body { margin: 0; font: 16px/1.55 var(--font); color: var(--ink); background: var(--surface); font-feature-settings: "cv11", "ss01"; }
 a { color: var(--accent); text-underline-offset: 2px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -186,7 +186,22 @@ input[aria-invalid="true"] { border-color: var(--bad); }
   --ns-muted: #64748b;
   margin-top: 20px;
 }
-.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; margin-top: 16px; }
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; margin-top: 16px; }
+.assistant-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.terms-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); max-height: 680px; overflow: auto; }
+.terms-card[hidden] { display: none; }
+.terms-card--fresh { animation: terms-fresh 1.6s ease-out; }
+@keyframes terms-fresh { from { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); } }
+.terms-eyebrow { font-size: 13px; font-weight: 600; color: var(--muted); }
+.terms-title { font-size: 17px; margin-top: 2px; }
+.terms-answer { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+.terms-label { margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.terms-quote { margin: 8px 0 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.terms-quote blockquote { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.terms-quote figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.terms-source { margin-top: 8px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.terms-links { margin-top: 12px; font-size: 14px; }
+.terms-error { margin-top: 6px; font-size: 14px; color: var(--ink-2); }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 680px; }
 #agent-app .ns-chat { background: var(--ns-bg); border-radius: var(--radius); }
 #agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; min-height: 0; }

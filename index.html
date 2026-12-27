@@ -135,7 +135,10 @@
             <div data-ns-slot="header"></div>
             <div class="assistant-panels">
               <div data-ns-slot="chat"></div>
-              <div data-ns-slot="agents"></div>
+              <div class="assistant-side">
+                <div data-ns-slot="agents"></div>
+                <section id="terms-card" class="terms-card" aria-live="polite" aria-label="Carrier terms" hidden></section>
+              </div>
             </div>
             <div data-ns-slot="settings"></div>
           </div>

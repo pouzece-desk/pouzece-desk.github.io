@@ -43,9 +43,12 @@ class PartnerTest {
     // partner_rules stays the template's text (spec: copy it unchanged), so the desk's own line
     // says what this partner is: it reads published terms and books nothing.
     assert.match(front.instructions, /it reads published terms, books nothing\./);
-    // The runtime's Markdown subset (runtime/cruse-render.js renderMarkdown) draws no blockquotes,
-    // so a "> " line would show raw: exact wording goes in quotation marks.
-    assert.ok(front.instructions.includes("- Put quoted wording in double quotes; never start a line with >."));
+    // A model retypes long Serbian wording with mistakes and sets it as a "> " block the
+    // runtime's Markdown subset (runtime/cruse-render.js renderMarkdown) does not draw, so
+    // the assistant types no quote: the card next to the chat shows the wording from
+    // Pouzece Rules' rules.json (js/terms-panel.js, website_show_carrier_terms).
+    assert.ok(front.instructions.includes("- Never type a quote: give the article and link; the page shows the exact wording."));
+    assert.doesNotMatch(front.instructions, /double quotes|line with >/);
     assert.match(front.instructions, /\{partner_rules\}/);
     const rules = network.commondefs.replacement_strings.partner_rules;
     assert.match(rules, /^\s*Partner tools ask another site's assistant after the visitor agrees on a card/);

@@ -4,6 +4,7 @@
 // forms follow one set of rules. Nothing here sends data anywhere.
 import { App } from "./js/desk-page.js";
 import { MAX_REFERENCE_LENGTH } from "./js/ledger.js";
+import { TERMS, TERMS_TOPICS } from "./js/terms-panel.js";
 
 /** Argument schemas shared by the quote and record actions. */
 const PARCEL_PROPERTIES = {
@@ -28,6 +29,7 @@ class SiteActions {
     actions.register(SiteActions.readStateAction());
     actions.register(SiteActions.quoteAction());
     actions.register(SiteActions.showQuoteAction());
+    actions.register(SiteActions.showTermsAction());
     actions.register(SiteActions.recordAction());
     actions.register(SiteActions.closeEntryAction());
   }
@@ -36,7 +38,7 @@ class SiteActions {
   static readStateAction() {
     return {
       name: "get_desk_state",
-      description: "Read today's date, the carriers and what each publishes (cash on delivery, parcel lockers, gaps), the date prices were retrieved, the comparison shown on the page, and the seller's ledger (money still with carriers, latest entries). Call it before answering about carriers, sources or the ledger, and again in each turn that needs it: the visitor can also use the page.",
+      description: "Read today's date, the carriers and what each publishes (cash on delivery, parcel lockers, gaps), the date prices were retrieved, the comparison shown on the page, and the seller's ledger (money still with carriers, latest entries). Call it before answering about carriers, sources or the ledger, and again in each turn that needs it: the visitor can also use the page. Each carrier's cashOnDelivery says its fee rule in words: never work out an amount from it. Every amount comes from website_quote_parcel; without the parcel's weight, ask for it.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getState(),
@@ -62,6 +64,25 @@ class SiteActions {
       effect: "write",
       inputSchema: { type: "object", additionalProperties: false, required: ["weightKg", "codRsd", "destination"], properties: PARCEL_PROPERTIES },
       execute: (args) => App.page.showQuote(args),
+    };
+  }
+
+  /** The write action that shows one carrier's rule, word for word, next to the chat. */
+  static showTermsAction() {
+    return {
+      name: "show_carrier_terms",
+      description: "Show one carrier's rule from Pouzece Rules' open data in the card next to the chat: the summary and the exact wording from the carrier's documents, with the article and links. Call it only when the visitor asks about a carrier's terms, after carrier_rules has answered: once for each rule in its answer, with the same carrier and topic, so the visitor reads the wording there. Returns Pouzece Rules' English summary of the rule, its articles, documents and link, never the wording itself: never type it yourself.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["carrierId", "topic"],
+        properties: {
+          carrierId: { type: "string", enum: App.page.carrierIds(), description: "Carrier id." },
+          topic: { type: "string", enum: [...TERMS_TOPICS], description: "Topic id, as Pouzece Rules names it." },
+        },
+      },
+      execute: (args) => TERMS.show(args),
     };
   }
 

@@ -80,6 +80,7 @@
       "get_desk_state",
       "quote_parcel",
       "show_quote_on_page",
+      "show_carrier_terms",
       "record_parcel",
       "close_ledger_entry"
     ]
