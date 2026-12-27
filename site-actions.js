@@ -38,7 +38,7 @@ class SiteActions {
   static readStateAction() {
     return {
       name: "get_desk_state",
-      description: "Read today's date, the carriers and what each publishes (cash on delivery, parcel lockers, gaps), the date prices were retrieved, the comparison shown on the page, and the seller's ledger (money still with carriers, latest entries). Call it before answering about carriers, sources or the ledger, and again in each turn that needs it: the visitor can also use the page. Each carrier's cashOnDelivery says its fee rule in words: never work out an amount from it. Every amount comes from website_quote_parcel; without the parcel's weight, ask for it.",
+      description: "Read today's date, the carriers and what each publishes (cash on delivery, parcel lockers, gaps), the date prices were retrieved, the comparison shown on the page, and the seller's ledger (money still with carriers, latest entries). Call it before answering about carriers, sources or the ledger, and again in each turn that needs it: the visitor can also use the page. It holds no fees: every amount, and the rule behind it, comes from website_quote_parcel; without the parcel's weight, ask for it.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getState(),

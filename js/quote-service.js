@@ -107,7 +107,8 @@ export function carrierOverview() {
     name: carrier.name,
     operator: carrier.operator,
     services: carrier.services.map((service) => service.label_en),
-    cashOnDelivery: carrier.cod && carrier.cod.available ? (carrier.cod.notes_en || "Available") : "No published service",
+    // Only whether the service exists: the fee rule in words sits next to its amount in a quote.
+    cashOnDelivery: carrier.cod && carrier.cod.available ? "Available" : "No published service",
     parcelLocker: carrier.parcel_locker && carrier.parcel_locker.exists === true
       ? (carrier.parcel_locker.payment_methods_en || "Available")
       : carrier.parcel_locker && carrier.parcel_locker.exists === false ? "No published service" : "No published data",

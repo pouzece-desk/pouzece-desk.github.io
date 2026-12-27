@@ -46,8 +46,10 @@ class PartnerTest {
     // A model retypes long Serbian wording with mistakes and sets it as a "> " block the
     // runtime's Markdown subset (runtime/cruse-render.js renderMarkdown) does not draw, so
     // the assistant types no quote: the card next to the chat shows the wording from
-    // Pouzece Rules' rules.json (js/terms-panel.js, website_show_carrier_terms).
-    assert.ok(front.instructions.includes("- Never type a quote: give the article and link; the page shows the exact wording."));
+    // Pouzece Rules' rules.json (js/terms-panel.js, website_show_carrier_terms). A model also
+    // passed the partner's reply on as a "> " block, so the desk retells it in its own words,
+    // and a visitor who asks for the wording pasted here or in a blockquote gets the card instead.
+    assert.ok(front.instructions.includes("- Never type a quote or a > block, even if asked: the card shows the wording; retell carrier_rules in your own words, with article and link."));
     assert.doesNotMatch(front.instructions, /double quotes|line with >/);
     assert.match(front.instructions, /\{partner_rules\}/);
     const rules = network.commondefs.replacement_strings.partner_rules;

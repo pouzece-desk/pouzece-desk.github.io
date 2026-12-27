@@ -287,9 +287,13 @@ class AgentifiedSiteTest {
       }
     }
     assert.equal(registered.get(READ_ACTION).effect, "read");
-    // The state gives each carrier's fee rule in words; a model once worked a fee out of it
-    // (1.5% of 20,000 RSD) without a quote. Every amount comes from quote_parcel instead.
-    assert.match(registered.get(READ_ACTION).description, /never work out an amount from it\. Every amount comes from website_quote_parcel; without the parcel's weight, ask for it\./);
+    // A model once worked a fee out of a rule in the state (1.5% of 20,000 RSD) without a quote:
+    // the state says only whether cash on delivery exists, and every amount comes from quote_parcel.
+    assert.match(registered.get(READ_ACTION).description, /It holds no fees: every amount, and the rule behind it, comes from website_quote_parcel; without the parcel's weight, ask for it\./);
+    const state = await DeskHarness.readState(registry);
+    for (const carrier of state.carriers) {
+      assert.ok(["Available", "No published service"].includes(carrier.cashOnDelivery), `get_desk_state gives ${carrier.id}'s cash on delivery as "${carrier.cashOnDelivery}".`);
+    }
     assert.equal(registered.get(QUOTE_ACTION).effect, "read");
     assert.equal(registered.get(WRITE_ACTION).effect, "write");
     assert.equal(registered.get(IRREVERSIBLE_ACTION).effect, "irreversible");
