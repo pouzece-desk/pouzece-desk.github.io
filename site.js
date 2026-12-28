@@ -3,6 +3,8 @@
 // The page needs the mount markup from assistant-section.html.
 import { App } from "./js/desk-page.js";
 import { CarrierTerms, TERMS } from "./js/terms-panel.js";
+import { ScriptRepair } from "./js/script-repair.js";
+import { SOURCES } from "./data/carriers.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -109,6 +111,53 @@ export class AssistantMount {
     // The carrier-terms card reads Pouzece Rules only after the visitor allowed Pouzece Rules
     // on the runtime's consent card (see consent), or chose "Always allow" for its host there.
     TERMS.remembered = (host) => engine.consent.get(host) === "always";
+    AssistantMount.repairAnswers(engine);
+  }
+
+  /**
+   * Show each answer with its Serbian words in one script. The model sometimes switches
+   * between Latin and Cyrillic in the middle of a word, also in a document's title, such as
+   * "poštansком saобраћају"; ScriptRepair mends the text of the finished turn that the chat
+   * shows. The answer in the model's history, which the runtime saved before, stays as the
+   * model wrote it.
+   *
+   * :param engine: The booted runtime engine.
+   */
+  static repairAnswers(engine) {
+    const streamTurn = engine.streamTurn.bind(engine);
+    engine.streamTurn = (userText, options) => {
+      const stream = streamTurn(userText, options);
+      return {
+        steer: (text) => stream.steer(text),
+        async *[Symbol.asyncIterator]() {
+          for await (const event of stream) {
+            if (event.type === "turn.completed" && typeof event.result?.text === "string") {
+              const titles = await AssistantMount.documentTitles();
+              yield { ...event, result: { ...event.result, text: ScriptRepair.text(event.result.text, titles) } };
+            } else {
+              yield event;
+            }
+          }
+        },
+      };
+    };
+  }
+
+  /**
+   * Give the titles of the documents an answer may name: this site's price lists and, once
+   * the carrier-terms card has read them, Pouzece Rules' published terms.
+   *
+   * :return: The titles as the data writes them.
+   */
+  static async documentTitles() {
+    const titles = Object.values(SOURCES).map((source) => source.title);
+    const rules = TERMS.data ? await TERMS.data.catch(() => null) : null;
+    for (const source of Object.values(rules?.sources || {})) {
+      if (typeof source.title === "string") {
+        titles.push(source.title);
+      }
+    }
+    return titles;
   }
 
   /**

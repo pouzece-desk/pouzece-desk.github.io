@@ -280,6 +280,7 @@ class TermsTest {
     const engine = {
       consent: new Map(),
       onActionConfirm: async () => false,
+      streamTurn: () => ({ steer: () => false, async *[Symbol.asyncIterator]() {} }),
       // As the runtime does, add the card to the chat at once, then wait for the answer.
       onConsent: async (info) => {
         shown.push(info);

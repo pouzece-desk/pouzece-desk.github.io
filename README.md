@@ -152,13 +152,26 @@ a key. For the assistant, enter your own key under AI model settings. On a local
 the runtime also keeps the key in a cookie any local site can read, so use a key with a low
 spending limit, and afterwards delete the saved setup and close the tab.
 
+## Serbian in two scripts
+
+The carriers' documents are in Serbian, some in Latin script and some in Cyrillic, and the
+model now and then switches script in the middle of a word, also inside a document's title
+in an English answer ("poštansком saобраћају"). The page mends the answer it shows when the
+turn completes (`ScriptRepair` in `js/script-repair.js`, `AssistantMount.repairAnswers` in
+`site.js`): a title the answer writes with words in both scripts goes back to how the data
+writes it (this site's price lists, and Pouzece Rules' terms once the carrier-terms card has
+read them), and a word that mixes the scripts takes the script of its line, letter for
+letter with lj, nj and dž as one letter. Whole words in either script, English, numbers and
+web addresses stay as they are, so a typo within one script stays too. The answer in the
+model's history, which the runtime keeps for the next message, is the one the model wrote.
+
 ## Files
 
 | Path | What it is |
 | --- | --- |
 | `index.html`, `styles.css`, `favicon.svg` | The page |
-| `js/` | Pricing, quotes, ledger, formatting and the page object |
-| `site.js` | Mounts the assistant and its confirmation dialogs |
+| `js/` | Pricing, quotes, ledger, formatting, the page object and the script repair of answers |
+| `site.js` | Mounts the assistant, its confirmation dialogs and the script repair of answers |
 | `site-actions.js` | The page's actions for the assistant |
 | `pouzece_desk.hocon` | The agent network; `pouzece_desk.network.json` is built from it |
 | `agent-manifest.json`, `links.json` | Discovery, partners and linking |
