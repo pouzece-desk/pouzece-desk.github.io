@@ -112,3 +112,16 @@ test("a prepaid agreed-time line shows no cash-on-delivery fees in the carrier's
   assert.ok(words.includes("Charge for this delivery time, 1,500 RSD"));
   assert.ok(!words.some((text) => text.startsWith("Cash-on-delivery fee") || text.startsWith("Payout to your account")));
 });
+
+test("Lowest total is shown only when two carriers or more have a price to compare", () => {
+  const tags = () => document.getElementById("quote-results").children[1].children
+    .filter((item) => item.querySelectorAll("span").some((span) => span.className === "tag tag--best"))
+    .map((item) => item.dataset.carrier);
+  DeskHarness.submitQuoteForm({ weight: "1.2", cod: "4500", destination: "address", timing: "same_day_hours", route: "same_belgrade" });
+  const priced = quoteParcel({ weightKg: 1.2, codRsd: 4500, destination: "address", timing: "same_day_hours", route: "same_belgrade" });
+  assert.deepEqual(priced.results.filter((line) => line.status === "priced").map((line) => line.carrierId), ["post_express"]);
+  assert.equal(priced.cheapest, null);
+  assert.deepEqual(tags(), []);
+  DeskHarness.submitQuoteForm({ weight: "1.2", cod: "4500", destination: "address", timing: "scheduled" });
+  assert.deepEqual(tags(), ["aks"]);
+});

@@ -612,7 +612,8 @@ export function quoteCarrier(carrier, request) {
  *
  * :param carriers: The carriers list from carriers.json.
  * :param input: The raw request, validated here.
- * :return: {ok: true, request, lines, cheapestId} or the validation refusal.
+ * :return: {ok: true, request, lines, cheapestId} or the validation refusal; cheapestId is null
+ *     unless two carriers or more are priced.
  */
 export function quoteAll(carriers, input) {
   const checked = validateQuoteInput(input);
@@ -626,7 +627,8 @@ export function quoteAll(carriers, input) {
     ok: true,
     request: checked.value,
     lines: [...priced, ...others],
-    cheapestId: priced.length ? priced[0].carrierId : null,
+    // "Lowest" needs a second price to be lower than: one priced carrier is not the cheapest of any.
+    cheapestId: priced.length > 1 ? priced[0].carrierId : null,
   };
 }
 

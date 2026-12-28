@@ -109,7 +109,8 @@ function presentEvidence(item) {
  * Price a parcel with every carrier.
  *
  * :param input: {weightKg, codRsd, destination, lengthCm?, widthCm?, heightCm?}.
- * :return: {ok: true, request, results, cheapest, pricesAsOf, disclaimer} or {ok: false, reason, field}.
+ * :return: {ok: true, request, results, cheapest, pricesAsOf, disclaimer} or {ok: false, reason, field};
+ *     cheapest is null unless two carriers or more are priced.
  */
 export function quoteParcel(input) {
   const result = quoteAll(CARRIERS, input);

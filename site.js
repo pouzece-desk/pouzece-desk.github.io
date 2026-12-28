@@ -56,6 +56,7 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.wire(booted.engine);
+      AssistantMount.sayOnce();
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
@@ -112,6 +113,26 @@ export class AssistantMount {
     // on the runtime's consent card (see consent), or chose "Always allow" for its host there.
     TERMS.remembered = (host) => engine.consent.get(host) === "always";
     AssistantMount.repairAnswers(engine);
+  }
+
+  /**
+   * Without a key the runtime writes the same "To start, connect an AI provider..." both as the
+   * chat's first message and as the hint under AI model settings. The hint stays hidden while
+   * the chat already says it word for word; any other hint (a missing key, a failed connect)
+   * shows as the runtime sets it. The runtime's files stay as they are.
+   */
+  static sayOnce() {
+    const hint = document.querySelector("#ns-profile-hint");
+    if (!hint) {
+      return;
+    }
+    const sync = () => {
+      const first = document.querySelector("#ns-msgs .ns-msg.bot");
+      const text = hint.textContent.trim();
+      hint.hidden = Boolean(text && first && first.textContent.includes(text));
+    };
+    new MutationObserver(sync).observe(hint, { childList: true, characterData: true, subtree: true });
+    sync();
   }
 
   /**
