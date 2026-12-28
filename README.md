@@ -162,8 +162,13 @@ turn completes (`ScriptRepair` in `js/script-repair.js`, `AssistantMount.repairA
 writes it (this site's price lists, and Pouzece Rules' terms once the carrier-terms card has
 read them), and a word that mixes the scripts takes the script of its line, letter for
 letter with lj, nj and dž as one letter. Whole words in either script, English, numbers and
-web addresses stay as they are, so a typo within one script stays too. The answer in the
-model's history, which the runtime keeps for the next message, is the one the model wrote.
+web addresses stay as they are, so a typo within one script stays too. The widgets of the
+answer (`render_cruse`) are mended the same way, in the text the visitor reads: titles,
+labels, buttons, options, info fields, table cells, chart texts and reports, where each cell,
+paragraph or list item of an HTML report is a line of its own. What the page and the runtime
+act on stays: ids, action names and arguments, field keys, enum values, defaults and values.
+The answer in the model's history, which the runtime keeps for the next message, and the
+widgets the runtime keeps to run their actions are the ones the model wrote.
 
 ## Files
 

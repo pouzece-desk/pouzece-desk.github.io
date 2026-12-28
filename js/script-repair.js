@@ -23,6 +23,11 @@ for (let i = 0; i < CYRILLIC.length; i++) {
 
 const SERBIAN_CYRILLIC = new RegExp(`[${CYRILLIC}${CYRILLIC.toLowerCase()}]`, "u");
 const SERBIAN_LATIN = /[A-Za-zČčĆćĐđŠšŽž]/u;
+// Tags of an HTML report that sit inside a line of text; any other tag ends a line.
+const INLINE_TAGS = new Set(["a", "b", "strong", "em", "i", "small", "code", "span"]);
+const HTML_TAG = /<\/?([a-zA-Z][\w-]*)?[^>]*>/g;
+const INLINE_MARK = "\uE000";
+const BLOCK_MARK = "\uE001";
 // Letters of a word, numbers, and the web addresses to leave alone.
 const TOKEN = /https?:\/\/[^\s)\]>]+|\]\([^)\s]*\)|\p{L}+|\p{N}+/gu;
 
@@ -102,6 +107,99 @@ export class ScriptRepair {
     }
     const withTitles = ScriptRepair.titles(text, titles);
     return withTitles.split("\n").map(ScriptRepair.line).join("\n");
+  }
+
+  /**
+   * Mend the text the visitor reads in the widgets of an answer (render_cruse): titles,
+   * descriptions, labels, button texts, option texts, info fields, table cells, chart
+   * texts, report Markdown and the text of HTML reports. What the page or the runtime acts
+   * on stays as it was: ids, kinds, action names and arguments, field keys, enum values,
+   * defaults, colors, icons and numbers. The runtime keeps its own copy of the widgets
+   * with actions, so a submitted widget runs what the model proposed.
+   *
+   * :param presentation: The answer's presentation, {version, components}, or null.
+   * :param titles: The titles of the documents the answer may name, as the data gives them.
+   * :return: A mended copy; the presentation given is not changed.
+   */
+  static presentation(presentation, titles = []) {
+    if (!presentation || !Array.isArray(presentation.components)) {
+      return presentation;
+    }
+    const text = (value) => ScriptRepair.text(value, titles);
+    const texts = (values) => (Array.isArray(values) ? values.map(text) : values);
+    const isRecord = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+    // A copy of the object with each key it has mended by its rule; keys it lacks stay absent.
+    const mended = (source, rules) => {
+      const out = { ...source };
+      for (const [key, mend] of Object.entries(rules)) {
+        if (Object.hasOwn(source, key)) {
+          out[key] = mend(source[key]);
+        }
+      }
+      return out;
+    };
+    const option = (o) => {
+      if (!isRecord(o)) {
+        return o;
+      }
+      // A choice without a value sends its title: it sends the title as the model wrote it.
+      const value = o.value === undefined && typeof o.title === "string" ? { value: o.title } : {};
+      return { ...mended(o, { title: text, subtitle: text, meta: text }), ...value };
+    };
+    const field = (f) => (isRecord(f)
+      ? mended(f, { title: text, description: text, "x-ui": (ui) => (isRecord(ui) ? mended(ui, { enumLabels: texts }) : ui) })
+      : f);
+    const rules = {
+      title: text,
+      description: text,
+      label: text,
+      confirmLabel: text,
+      cancelLabel: text,
+      confirmText: text,
+      cancelText: text,
+      choosePrefix: text,
+      submitLabel: text,
+      markdown: text,
+      summary: text,
+      unit: text,
+      html: (html) => (typeof html === "string" ? ScriptRepair.html(html, titles) : html),
+      columns: texts,
+      labels: texts,
+      rows: (rows) => (Array.isArray(rows) ? rows.map(texts) : rows),
+      options: (options) => (Array.isArray(options) ? options.map(option) : options),
+      fields: (fields) => (isRecord(fields)
+        ? Object.fromEntries(Object.entries(fields).map(([key, value]) => [text(key), text(value)]))
+        : fields),
+      series: (series) => (Array.isArray(series) ? series.map((s) => (isRecord(s) ? mended(s, { name: text }) : s)) : series),
+      schema: (schema) => (isRecord(schema) && isRecord(schema.properties)
+        ? { ...schema, properties: Object.fromEntries(Object.entries(schema.properties).map(([key, f]) => [key, field(f)])) }
+        : schema),
+    };
+    const components = presentation.components.map((component) => (isRecord(component) ? mended(component, rules) : component));
+    return { ...presentation, components };
+  }
+
+  /**
+   * Mend the text of an HTML report and leave its tags, attributes and addresses alone. A
+   * block tag, such as a table cell, a paragraph or a list item, ends a line, so each cell
+   * takes the script of its own words; an inline tag, such as b or a, only parts two words.
+   *
+   * :param html: The report's HTML.
+   * :param titles: The document titles from the data.
+   * :return: The HTML with the words of its text mended.
+   */
+  static html(html, titles = []) {
+    const tags = html.match(HTML_TAG) || [];
+    // Characters that are neither letters nor numbers stand in for the tags.
+    const plain = html.replace(HTML_TAG, (tag, name) => (INLINE_TAGS.has(String(name).toLowerCase())
+      ? INLINE_MARK : `${BLOCK_MARK}\n`));
+    const restore = (text) => text.replace(new RegExp(`${BLOCK_MARK}\n`, "g"), BLOCK_MARK).split(/[\uE000\uE001]/);
+    let parts = restore(ScriptRepair.text(plain, titles));
+    if (parts.length !== tags.length + 1) {
+      // A title across a tag would take the tag with it: mend word by word instead.
+      parts = restore(ScriptRepair.text(plain));
+    }
+    return parts.map((part, i) => part + (i < tags.length ? tags[i] : "")).join("");
   }
 
   /**

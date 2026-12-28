@@ -99,9 +99,94 @@ class ScriptRepairTest {
     assert.equal(ScriptRepair.text("abвг", []), "abвг");
   }
 
+  /** A widget that the model built for one answer, with words broken as in live answers. */
+  static brokenWidgets() {
+    return {
+      version: 1,
+      components: [
+        { kind: "info", id: "fee", title: "Otkupnina: poštansком saobraćaju", description: "Iznos za обavljanje",
+          fields: { "Cena обavljanja": "150 RSD", "Pošiljka": 1, "Usluga": "обavljanje" }, icon: "📦", color: "#2563eb" },
+        { kind: "choice", id: "pick", title: "Izaberite", choosePrefix: "Biram",
+          options: [{ title: "Пошта Србиje", subtitle: "обavljanje", meta: "7800" }, { title: "AKS", value: "aks" }] },
+        { kind: "confirm", id: "ok", title: "Потврда", confirmText: "Da, обavljanje", confirmLabel: "Потврdi", cancelLabel: "Nе sada" },
+        { kind: "action", id: "rec", title: "Upis", label: "Upiši pošiljку", action: "record_parcel", arguments: { reference: "poštansком" } },
+        { kind: "form", id: "parcel", title: "Pošiljka", submitLabel: "Пошаljи",
+          schema: { required: ["carrier", "pošiljка"], properties: { "pošiljка": { type: "string", title: "Broj" }, carrier: { type: "string", title: "Kurir", description: "Izbor kurirа",
+            enum: ["posta", "aks"], default: "posta", "x-ui": { widget: "radio", enumLabels: ["Pošta Srbijе", "AKS"] } } } },
+          submit: { actions: [{ action: "record_parcel", arguments: { carrier: "{{carrier}}" } }] } },
+        { kind: "table", id: "prices", title: "Cene", columns: ["Kurir", "Cenа"], rows: [["Пошта Србиje", 450], ["AKS", null]] },
+        { kind: "chart", id: "chart", chartType: "bar", title: "Cene", summary: "Najjeftinija je Пошта Србиje", unit: "RSD",
+          labels: ["Пошта Србиje", "AKS"], series: [{ name: "Cenа", values: [450, 520] }] },
+        { kind: "report", id: "rep", title: "Izvor", markdown: "Izvor: Cenovnik poštanskih usluga u unutrašnjem poštanskom саобраћају (Standardni cenovnik)" },
+      ],
+    };
+  }
+
   /**
-   * The chat gets the mended answer when the turn completes; every other event, the
-   * steering channel and the answer in the model's history stay as the runtime gave them.
+   * The words the visitor reads in each kind of widget are mended; what the page and the
+   * runtime act on stays: ids, kinds, action names and arguments, field keys, enum values,
+   * defaults, values, icons, colors and numbers. The given widgets are not changed.
+   */
+  static testWidgetTextIsMended() {
+    const given = ScriptRepairTest.brokenWidgets();
+    const before = structuredClone(given);
+    const out = ScriptRepair.presentation(given, ScriptRepairTest.TITLES);
+    assert.deepEqual(given, before, "the runtime's own presentation must stay as the model wrote it");
+    const [info, choice, confirm, action, form, table, chart, report] = out.components;
+    assert.equal(info.title, "Otkupnina: poštanskom saobraćaju");
+    assert.equal(info.description, "Iznos za obavljanje");
+    assert.deepEqual(info.fields, { "Cena obavljanja": "150 RSD", "Pošiljka": 1, "Usluga": "obavljanje" });
+    assert.deepEqual([info.icon, info.color], ["📦", "#2563eb"]);
+    assert.deepEqual(choice.options, [
+      { title: "Пошта Србије", subtitle: "obavljanje", meta: "7800", value: "Пошта Србиje" },
+      { title: "AKS", value: "aks" },
+    ], "a choice without a value still sends the title the model wrote");
+    assert.equal(choice.choosePrefix, "Biram");
+    assert.deepEqual([confirm.title, confirm.confirmText, confirm.confirmLabel, confirm.cancelLabel],
+      ["Потврда", "Da, obavljanje", "Потврди", "Ne sada"]);
+    assert.equal(action.label, "Upiši pošiljku");
+    assert.deepEqual([action.action, action.arguments], ["record_parcel", { reference: "poštansком" }]);
+    const carrier = form.schema.properties.carrier;
+    assert.deepEqual([form.submitLabel, carrier.title, carrier.description, carrier["x-ui"].enumLabels],
+      ["Пошаљи", "Kurir", "Izbor kurira", ["Pošta Srbije", "AKS"]]);
+    assert.deepEqual(Object.keys(form.schema.properties), ["pošiljка", "carrier"], "field keys are what the actions bind to");
+    assert.deepEqual([carrier.enum, carrier.default, carrier["x-ui"].widget, form.schema.required, form.submit],
+      [["posta", "aks"], "posta", "radio", ["carrier", "pošiljка"], before.components[4].submit]);
+    assert.deepEqual([table.columns, table.rows], [["Kurir", "Cena"], [["Пошта Србије", 450], ["AKS", null]]]);
+    assert.deepEqual([chart.summary, chart.labels, chart.series], ["Najjeftinija je Пошта Srbije", ["Пошта Србије", "AKS"],
+      [{ name: "Cena", values: [450, 520] }]]);
+    assert.equal(report.markdown, "Izvor: Cenovnik poštanskih usluga u unutrašnjem poštanskom saobraćaju (Standardni cenovnik)");
+    assert.deepEqual(out.components.map((c) => [c.kind, c.id]), before.components.map((c) => [c.kind, c.id]));
+    for (const [i, component] of out.components.entries()) {
+      assert.deepEqual(Object.keys(component), Object.keys(before.components[i]), "no field is added to or taken from a widget");
+    }
+    assert.equal(ScriptRepair.presentation(null), null);
+  }
+
+  /** An HTML report has the words of its text mended; tags, attributes and addresses stay. */
+  static testHtmlReportKeepsItsTags() {
+    const html = "<table><tr><td>Пошта обavljanje</td><td>Kurirska služba</td></tr></table>" +
+      "<p><a href=\"https://www.posta.rs/cenovnik\">poštansком</a> saobraćaju<br>Пошта Србиje</p>";
+    assert.equal(ScriptRepair.html(html),
+      "<table><tr><td>Пошта обављање</td><td>Kurirska služba</td></tr></table>" +
+      "<p><a href=\"https://www.posta.rs/cenovnik\">poštanskom</a> saobraćaju<br>Пошта Србије</p>",
+      "a cell or a line after br takes the script of its own words; a link is part of its line");
+    assert.equal(ScriptRepair.html("<p>Пошта Србије <b>обavljanje</b></p>"), "<p>Пошта Србије <b>обављање</b></p>",
+      "a word in b takes the script of its line");
+    assert.equal(ScriptRepair.html("<p>Cenovnik poštanskih usluga u unutrašnjem poštanskom саобраћају (Standardni cenovnik)</p>",
+      ScriptRepairTest.TITLES), "<p>Cenovnik poštanskih usluga u unutrašnjem poštanskom saobraćaju (Standardni cenovnik)</p>");
+    const title = "<p>Cenovnik poštanskih usluga u unutrašnjem <b>poštansком</b> saобраћају (Standardni cenovnik)</p>";
+    assert.equal(ScriptRepair.html(title, ScriptRepairTest.TITLES),
+      "<p>Cenovnik poštanskih usluga u unutrašnjem <b>poštanskom</b> saobraćaju (Standardni cenovnik)</p>",
+      "a title across a tag keeps the tag and its words are mended one by one");
+    const out = ScriptRepair.presentation({ version: 1, components: [{ kind: "html", id: "h", title: "Izvor", html }] });
+    assert.equal(out.components[0].html, ScriptRepair.html(html));
+  }
+
+  /**
+   * The chat gets the mended answer and widgets when the turn completes; every other event,
+   * the steering channel, the answer in the model's history and the runtime's own widgets
+   * stay as the runtime gave them.
    */
   static async testPageShowsTheMendedAnswer() {
     const broken = "Source: Cenovnik poštanskih usluga u unutrašnjem poštansком saобраћају (Standardni cenovnik)";
@@ -114,7 +199,7 @@ class ScriptRepairTest {
       onActionConfirm: async () => false,
       onConsent: async () => "decline",
       streamTurn(userText, options) {
-        const result = { text: broken, turnId: "t1" };
+        const result = { text: broken, turnId: "t1", presentation: ScriptRepairTest.brokenWidgets() };
         original = result;
         history.push({ role: "assistant", content: result.text });
         return {
@@ -138,10 +223,13 @@ class ScriptRepairTest {
       assert.equal(events[0], progress);
       assert.equal(events[1].result.text, "Source: Cenovnik poštanskih usluga u unutrašnjem poštanskom saobraćaju (Standardni cenovnik)");
       assert.equal(events[1].result.turnId, "t1");
+      assert.deepEqual(events[1].result.presentation, ScriptRepair.presentation(ScriptRepairTest.brokenWidgets(), ScriptRepairTest.TITLES));
+      assert.equal(events[1].result.presentation.components[0].title, "Otkupnina: poštanskom saobraćaju");
       assert.deepEqual(events[1].args, ["What is the COD fee with AKS?", { interaction: null }]);
       assert.deepEqual(steered, ["cheaper first"]);
       assert.equal(history[0].content, broken, "the model's history must keep the answer as the model wrote it");
       assert.equal(original.text, broken, "the runtime's own result must stay as the runtime gave it");
+      assert.deepEqual(original.presentation, ScriptRepairTest.brokenWidgets(), "the widgets the runtime keeps for their actions must stay");
     } finally {
       AssistantMount.engine = saved.engine;
       AssistantMount.defaultReview = saved.review;
@@ -157,4 +245,6 @@ test("a mixed word in a Latin line is written in Latin", ScriptRepairTest.testMi
 test("text in one script, English, numbers and addresses stay as they are", ScriptRepairTest.testOtherTextStays);
 test("only a whole title of three words or more on one line is put back", ScriptRepairTest.testOnlyWholeTitlesOnOneLine);
 test("a mixed word with no clear Serbian spelling stays", ScriptRepairTest.testUnclearWordStays);
-test("the chat shows the mended answer and the model's history keeps the original", ScriptRepairTest.testPageShowsTheMendedAnswer);
+test("the words of each kind of widget are mended and what the page acts on stays", ScriptRepairTest.testWidgetTextIsMended);
+test("an HTML report keeps its tags and has its words mended", ScriptRepairTest.testHtmlReportKeepsItsTags);
+test("the chat shows the mended answer and widgets and the model's history keeps the original", ScriptRepairTest.testPageShowsTheMendedAnswer);

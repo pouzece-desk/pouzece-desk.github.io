@@ -118,8 +118,8 @@ export class AssistantMount {
    * Show each answer with its Serbian words in one script. The model sometimes switches
    * between Latin and Cyrillic in the middle of a word, also in a document's title, such as
    * "poštansком saобраћају"; ScriptRepair mends the text of the finished turn that the chat
-   * shows. The answer in the model's history, which the runtime saved before, stays as the
-   * model wrote it.
+   * shows, and the text of its widgets. The answer in the model's history and the widgets
+   * the runtime keeps to run their actions, both saved before, stay as the model wrote them.
    *
    * :param engine: The booted runtime engine.
    */
@@ -131,9 +131,13 @@ export class AssistantMount {
         steer: (text) => stream.steer(text),
         async *[Symbol.asyncIterator]() {
           for await (const event of stream) {
-            if (event.type === "turn.completed" && typeof event.result?.text === "string") {
+            if (event.type === "turn.completed" && event.result) {
               const titles = await AssistantMount.documentTitles();
-              yield { ...event, result: { ...event.result, text: ScriptRepair.text(event.result.text, titles) } };
+              const result = { ...event.result, text: ScriptRepair.text(event.result.text, titles) };
+              if (event.result.presentation) {
+                result.presentation = ScriptRepair.presentation(event.result.presentation, titles);
+              }
+              yield { ...event, result };
             } else {
               yield event;
             }
