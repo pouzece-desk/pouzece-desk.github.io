@@ -11,7 +11,6 @@ export const DESTINATION_LABELS = Object.freeze({
   post_office: "Post office pickup",
 });
 
-/** What every quote says about where its numbers come from. */
 export { TIMING_LABELS, ROUTE_LABELS };
 
 /**
@@ -23,6 +22,7 @@ export const DELIVERY_PROPERTIES = Object.freeze({
   route: { type: "string", enum: [...ROUTES], description: `Needed for ${ROUTE_TIMINGS.join(", ")}.` },
 });
 
+/** What every quote says about where its numbers come from. */
 export const DISCLAIMER = "From the carriers' price lists filed with the regulator (RATEL) and their own websites. Contract prices, promotions and surcharges not listed here may differ.";
 
 /**

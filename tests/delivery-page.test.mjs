@@ -3,7 +3,7 @@
 // carrier delivers with its own wording, and records the delivery time in the ledger.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DeskHarness } from "./site_harness.mjs";
+import { AssistantMount, DeskHarness } from "./site_harness.mjs";
 import { quoteParcel } from "../js/quote-service.js";
 
 const { App } = await import("../js/desk-page.js");
@@ -37,6 +37,15 @@ test("the visitor's same-day comparison names the time and route, and each carri
   const wording = items[0].querySelectorAll("details").filter((fold) => fold.className === "wording");
   assert.equal(wording.length, 1);
   assert.ok(wording[0].querySelectorAll("a").some((link) => link.href === "https://www.dexpress.rs/rs/dan-za-dan"));
+  // The terms of the time stand in the fold with their own words: hours, area, cash on delivery.
+  const terms = wording[0].querySelectorAll("li").map((entry) => texts(entry));
+  for (const [label, quote] of [
+    ["Delivery hours", "isporuka će biti izvršena između 16 i 21h"],
+    ["Area", "isključivo u okviru gradske zone, bez okolnih mesta"],
+    ["Cash on delivery with this delivery time", "nudimo vam mogućnost slanja pošiljki sa: Otkupninom"],
+  ]) {
+    assert.ok(terms.some((words) => words.includes(label) && words.includes(quote)), `${label} with its quote`);
+  }
 });
 
 test("a carrier that offers the time only on other routes shows why, with the document's words", () => {
@@ -124,4 +133,27 @@ test("Lowest total is shown only when two carriers or more have a price to compa
   assert.deepEqual(tags(), []);
   DeskHarness.submitQuoteForm({ weight: "1.2", cod: "4500", destination: "address", timing: "scheduled" });
   assert.deepEqual(tags(), ["aks"]);
+});
+
+test("the settings hint is hidden while the chat says the same words, and any other hint shows", () => {
+  const setup = "To start, connect an AI provider. In AI model settings, select Connect with OpenRouter.";
+  const first = { textContent: `Compare what a cash-on-delivery parcel costs.\n\n${setup}` };
+  const hint = { textContent: setup, hidden: false };
+  AssistantMount.hideRepeated(hint, first);
+  assert.equal(hint.hidden, true);
+  hint.textContent = "API key is required. Paste your key above to continue.";
+  AssistantMount.hideRepeated(hint, first);
+  assert.equal(hint.hidden, false);
+  hint.textContent = setup;
+  AssistantMount.hideRepeated(hint, null);
+  assert.equal(hint.hidden, false);
+});
+
+test("the ledger and the record dialog say when the parcel arrives", () => {
+  DeskHarness.submitQuoteForm({ weight: "1.2", cod: "4500", destination: "address", timing: "scheduled" });
+  DeskHarness.submitRecordForm("aks", "Order 2001");
+  assert.equal(document.getElementById("record-summary").textContent, "AKS Express Kurir · At an agreed time · 2,311 RSD in charges");
+  const row = document.getElementById("ledger-rows").children[0];
+  const arrives = row.children[3];
+  assert.equal(arrives.textContent, "At an agreed time");
 });

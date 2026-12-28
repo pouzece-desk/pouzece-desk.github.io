@@ -950,7 +950,7 @@ class AgentifiedSiteTest {
     assert.equal(document.getElementById("ledger-error").hidden, true);
     const rows = document.getElementById("ledger-rows").children;
     assert.equal(rows.length, summary.entries);
-    assert.deepEqual(rows[0].children.slice(0, 5).map((cell) => cell.textContent), [id, "Order 1042", "Post Express (Pošta Srbije)", "4,500 RSD", "617 RSD"]);
+    assert.deepEqual(rows[0].children.slice(0, 6).map((cell) => cell.textContent), [id, "Order 1042", "Post Express (Pošta Srbije)", "Next working day", "4,500 RSD", "617 RSD"]);
     // The page's own form, given the same parcel as a visitor types it, with another reference.
     DeskHarness.submitQuoteForm({ weight: "1.2", cod: "4500", destination: "address", length: "30", width: "20", height: "10" });
     DeskHarness.submitRecordForm("post_express", "Order 1043");

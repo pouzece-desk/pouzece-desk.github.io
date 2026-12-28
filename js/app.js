@@ -89,7 +89,7 @@ class PageHandlers {
     const line = App.page.lastQuote.results.find((item) => item.carrierId === button.dataset.carrier);
     dialog.dataset.carrier = button.dataset.carrier;
     dialog.dataset.total = button.dataset.total;
-    document.getElementById("record-summary").textContent = `${line.carrier} · ${line.total} in charges`;
+    document.getElementById("record-summary").textContent = `${line.carrier} · ${line.delivery.timingLabel} · ${line.total} in charges`;
     document.getElementById("record-error").hidden = true;
     document.getElementById("record-reference").value = "";
     dialog.showModal();

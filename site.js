@@ -126,13 +126,20 @@ export class AssistantMount {
     if (!hint) {
       return;
     }
-    const sync = () => {
-      const first = document.querySelector("#ns-msgs .ns-msg.bot");
-      const text = hint.textContent.trim();
-      hint.hidden = Boolean(text && first && first.textContent.includes(text));
-    };
+    const sync = () => AssistantMount.hideRepeated(hint, document.querySelector("#ns-msgs .ns-msg.bot"));
     new MutationObserver(sync).observe(hint, { childList: true, characterData: true, subtree: true });
     sync();
+  }
+
+  /**
+   * Hide the settings hint while the chat's first message already says it word for word.
+   *
+   * :param hint: The runtime's hint under AI model settings.
+   * :param first: The chat's first message, or null before there is one.
+   */
+  static hideRepeated(hint, first) {
+    const text = hint.textContent.trim();
+    hint.hidden = Boolean(text && first && first.textContent.includes(text));
   }
 
   /**

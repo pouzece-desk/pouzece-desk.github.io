@@ -713,7 +713,7 @@ export class DeskPage {
     }
     for (const entry of entries) {
       const row = el("tr", `status--${entry.status}`);
-      row.append(cell("td", "mono", entry.id, "Entry"), cell("td", "", entry.reference, "Your reference"), cell("td", "", entry.carrierName, "Carrier"));
+      row.append(cell("td", "mono", entry.id, "Entry"), cell("td", "", entry.reference, "Your reference"), cell("td", "", entry.carrierName, "Carrier"), cell("td", "", TIMING_LABELS[entry.timing || "next_day"], "Arrives"));
       row.append(cell("td", "num", rsd(entry.codPara), "Cash on delivery"), cell("td", "num", rsd(entry.totalPara), "Charges"));
       const status = cell("td", "", undefined, "Status");
       // Paid out is where every entry should end, so only the other two get a pill.

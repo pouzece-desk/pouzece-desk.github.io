@@ -19,7 +19,7 @@ Live site: https://pouzece-desk.github.io/
   same-day delivery, weight, cash-on-delivery amount, address, parcel locker or post office,
   optional box size) that lists every carrier cheapest first, with when it delivers, shipping, the cash-on-delivery fee, the payout fee, what the seller keeps, the
   surcharges the total leaves out, and the source documents; "Lowest total" marks the cheapest
-  only when two carriers or more are priced. Carriers that cannot take the parcel say why. A ledger records parcels in this browser only: entries cannot be deleted,
+  only when two carriers or more are priced. Carriers that cannot take the parcel say why. A ledger records parcels, with when each arrives, in this browser only: entries cannot be deleted,
   only marked paid out or returned, and export to CSV. A sources table lists every document.
 - **The assistant**: a chat in the page that runs in the visitor's browser on the visitor's
   own LLM key (BYOK). It answers only from the site's actions, never from the model's own
