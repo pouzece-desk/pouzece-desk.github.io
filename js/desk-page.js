@@ -1,8 +1,8 @@
 // The page object: one instance per page load, shared by the page's own forms and by the
 // assistant's actions (site-actions.js), so both follow exactly the same rules.
 import { CARRIERS, SNAPSHOT } from "../data/carriers.js";
-import { quoteCarrier, validateQuoteInput, DESTINATIONS } from "./pricing.js";
-import { DESTINATION_LABELS, describeSource, presentLine, quoteParcel, codFees, carrierOverview } from "./quote-service.js";
+import { quoteCarrier, validateQuoteInput, DESTINATIONS, TIMINGS, ROUTES, ROUTE_TIMINGS } from "./pricing.js";
+import { DESTINATION_LABELS, TIMING_LABELS, ROUTE_LABELS, describeSource, presentLine, quoteParcel, codFees, carrierOverview } from "./quote-service.js";
 import { Ledger } from "./ledger.js";
 import { rsd, humanDate, belgradeToday } from "./format.js";
 
@@ -16,6 +16,25 @@ const STATUS_LABELS = Object.freeze({
   priced: "Priced",
   not_allowed: "Not possible",
   no_public_data: "No published data",
+  not_on_route: "Not on your route",
+});
+
+/** What a condition of a delivery promise is about, for the quoted wording. */
+const CONDITION_LABELS = Object.freeze({
+  hours: "Delivery hours",
+  zone: "Area",
+  areas: "Area",
+  cod: "Cash on delivery with this delivery time",
+  caveat: "The carrier adds",
+});
+
+const PRICE_LABELS = Object.freeze({
+  shipping: "Shipping by weight",
+  delivery_time_price: "Price for this delivery time",
+  delivery_time_fee: "Charge for this delivery time",
+  cod_limit: "Cash-on-delivery limit",
+  cod_fee: "Cash-on-delivery fee",
+  payout_fee: "Payout to your account",
 });
 
 /**
@@ -124,7 +143,7 @@ export class DeskPage {
   /**
    * Price a parcel with every carrier. Changes nothing on the page.
    *
-   * :param input: {weightKg, codRsd, destination, lengthCm?, widthCm?, heightCm?}.
+   * :param input: {weightKg, codRsd, destination, timing?, route?, lengthCm?, widthCm?, heightCm?}.
    * :return: {ok: true, request, results, cheapest} or {ok: false, reason, field}.
    */
   quote(input) {
@@ -163,7 +182,7 @@ export class DeskPage {
   /**
    * The read-only check behind recording a parcel: the same price the visitor saw, and a valid reference.
    *
-   * :param args: {carrierId, destination, weightKg, codRsd, lengthCm?, widthCm?, heightCm?, reference, expectedTotalPara}.
+   * :param args: {carrierId, destination, timing?, route?, weightKg, codRsd, lengthCm?, widthCm?, heightCm?, reference, expectedTotalPara}.
    * :return: {ok: true, line, reference, request} or {ok: false, reason, field}.
    */
   checkRecord(args) {
@@ -205,6 +224,7 @@ export class DeskPage {
       carrierId: check.line.carrierId,
       carrierName: check.line.carrierName,
       destination: check.request.destination,
+      timing: check.request.timing,
       chargeableKg: check.line.chargeableKg,
       codPara: Math.round(check.request.codRsd * 100),
       shippingPara: check.line.shippingPara,
@@ -284,6 +304,8 @@ export class DeskPage {
       reference: entry.reference,
       carrier: entry.carrierName,
       destination: DESTINATION_LABELS[entry.destination],
+      // Entries recorded before the desk compared delivery times were all next-day.
+      timing: TIMING_LABELS[entry.timing || "next_day"],
       cashOnDelivery: rsd(entry.codPara),
       charges: rsd(entry.totalPara),
       status: entry.status,
@@ -327,6 +349,8 @@ export class DeskPage {
       pricesAsOf: SNAPSHOT.retrieved,
       pricesAsOfHuman: humanDate(SNAPSHOT.retrieved),
       destinations: DESTINATIONS.map((id) => ({ id, label: DESTINATION_LABELS[id] })),
+      timings: TIMINGS.map((id) => ({ id, label: TIMING_LABELS[id], needsRoute: ROUTE_TIMINGS.includes(id) })),
+      routes: ROUTES.map((id) => ({ id, label: ROUTE_LABELS[id] })),
       carriers: carrierOverview(),
       rulesSite: { ...RULES_SITE },
       shownQuote: this.lastQuote ? { request: this.lastQuote.request, cheapest: this.lastQuote.cheapest } : null,
@@ -340,14 +364,14 @@ export class DeskPage {
    * :return: CSV text with a header row.
    */
   ledgerCsv() {
-    const header = ["id", "reference", "carrier", "destination", "cod_rsd", "shipping_rsd", "cod_fee_rsd", "payout_fee_rsd", "total_charges_rsd", "status", "recorded_on", "closed_on"];
+    const header = ["id", "reference", "carrier", "destination", "delivery_time", "cod_rsd", "shipping_rsd", "cod_fee_rsd", "payout_fee_rsd", "total_charges_rsd", "status", "recorded_on", "closed_on"];
     const cell = (value) => {
       const text = value === null || value === undefined ? "" : String(value);
       const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
       return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
     };
     const rows = this.ledger.entries.map((entry) => [
-      entry.id, entry.reference, entry.carrierName, entry.destination,
+      entry.id, entry.reference, entry.carrierName, entry.destination, entry.timing || "next_day",
       (entry.codPara / 100).toFixed(2), (entry.shippingPara / 100).toFixed(2), (entry.codFeePara / 100).toFixed(2),
       (entry.payoutFeePara / 100).toFixed(2), (entry.totalPara / 100).toFixed(2), entry.status, entry.recordedOn, entry.closedOn,
     ]);
@@ -369,11 +393,61 @@ export class DeskPage {
     set("q-length", request.dimsCm ? request.dimsCm[0] : "");
     set("q-width", request.dimsCm ? request.dimsCm[1] : "");
     set("q-height", request.dimsCm ? request.dimsCm[2] : "");
-    for (const id of DESTINATIONS) {
+    const check = (prefix, ids, value) => {
+      for (const id of ids) {
+        const radio = document.getElementById(`${prefix}-${id}`);
+        if (radio) {
+          radio.checked = id === value;
+        }
+      }
+    };
+    check("q-timing", TIMINGS, request.timing);
+    check("q-route", ROUTES, request.route);
+    check("q-dest", DESTINATIONS, request.destination);
+    this.syncDeliveryFields();
+  }
+
+  /**
+   * The value of the checked radio button among those with ids "<prefix>-<id>".
+   *
+   * :param prefix: The id prefix, such as "q-timing".
+   * :param ids: The values, such as TIMINGS.
+   * :return: The checked value, or "" when none is checked.
+   */
+  static checkedValue(prefix, ids) {
+    return ids.find((id) => {
+      const radio = document.getElementById(`${prefix}-${id}`);
+      return Boolean(radio && radio.checked);
+    }) || "";
+  }
+
+  /**
+   * Fit the form to the chosen delivery time: ask from and to only where same-day delivery
+   * depends on it, and offer a parcel locker or a post office only for next-day delivery.
+   */
+  syncDeliveryFields() {
+    const timing = DeskPage.checkedValue("q-timing", TIMINGS) || "next_day";
+    const routeField = document.getElementById("q-route-field");
+    if (routeField) {
+      routeField.hidden = !ROUTE_TIMINGS.includes(timing);
+    }
+    const addressOnly = timing !== "next_day";
+    for (const id of DESTINATIONS.filter((item) => item !== "address")) {
       const radio = document.getElementById(`q-dest-${id}`);
       if (radio) {
-        radio.checked = id === request.destination;
+        radio.disabled = addressOnly;
+        if (addressOnly && radio.checked) {
+          radio.checked = false;
+          const address = document.getElementById("q-dest-address");
+          if (address) {
+            address.checked = true;
+          }
+        }
       }
+    }
+    const hint = document.getElementById("q-dest-hint");
+    if (hint) {
+      hint.hidden = !addressOnly;
     }
   }
 
@@ -405,13 +479,15 @@ export class DeskPage {
     const quote = this.lastQuote;
     const head = el("div", "results-head");
     const summary = el("p", "results-summary");
-    const parts = [`${quote.request.weightKg} kg`, DESTINATION_LABELS[quote.request.destination]];
+    const route = quote.request.routeLabel;
+    const when = route ? `${quote.request.timingLabel}, ${route.charAt(0).toLowerCase()}${route.slice(1)}` : quote.request.timingLabel;
+    const parts = [when, `${quote.request.weightKg} kg`, DESTINATION_LABELS[quote.request.destination]];
     parts.push(quote.request.codRsd > 0 ? `${rsd(Math.round(quote.request.codRsd * 100))} cash on delivery` : "prepaid, no cash on delivery");
     summary.textContent = parts.join(" · ");
     head.append(summary);
     root.append(head);
     const list = el("ol", "results-list");
-    list.setAttribute("aria-label", "Carriers, cheapest first");
+    list.setAttribute("aria-label", `Carriers that deliver ${quote.request.timingLabel.toLowerCase()}, cheapest first`);
     for (const line of quote.results) {
       list.append(this.renderLine(line, quote));
     }
@@ -443,6 +519,9 @@ export class DeskPage {
     item.append(top);
     if (line.status !== "priced") {
       item.append(el("p", "result-reason", line.reason));
+      if (line.sources && line.sources.length) {
+        item.append(this.renderWording("The carrier's wording", line.sources.map((source) => ({ label: null, quote: source.quote, source }))));
+      }
       return item;
     }
     const rows = el("dl", "breakdown");
@@ -457,6 +536,10 @@ export class DeskPage {
       row.append(dd);
       rows.append(row);
     };
+    const arrives = el("div", "breakdown-row breakdown-row--arrives");
+    arrives.append(el("dt", "", "Arrives"));
+    arrives.append(el("dd", "promise", line.delivery.promise || "Delivery time not published"));
+    rows.append(arrives);
     add("Shipping", line.shipping, `${line.service}, ${line.chargeableKg} kg${line.weightBasis === "volumetric" ? " volumetric" : ""}`);
     if (quote.request.codRsd > 0) {
       add("Cash-on-delivery fee", line.codFee, line.codFeeRule);
@@ -464,6 +547,7 @@ export class DeskPage {
       add("You keep if you pay all fees", line.youKeepIfYouPayAllFees, null);
     }
     item.append(rows);
+    item.append(this.renderWording("In the carrier's words", this.wordingOf(line)));
     if (line.notes.length) {
       const notes = el("ul", "result-notes");
       for (const note of line.notes) {
@@ -474,7 +558,8 @@ export class DeskPage {
     if (line.surchargesNotIncluded && line.surchargesNotIncluded.length) {
       item.append(this.renderSurcharges(line.surchargesNotIncluded));
     }
-    item.append(this.renderLineSources(line.sources));
+    const timeSources = line.delivery.quote ? [line.delivery, ...line.delivery.conditions] : [];
+    item.append(this.renderLineSources([...line.sources, ...timeSources]));
     const record = el("button", "btn btn--ghost record-open", "Record in ledger");
     record.type = "button";
     record.dataset.carrier = line.carrierId;
@@ -501,6 +586,74 @@ export class DeskPage {
     }
     box.append(list);
     return box;
+  }
+
+  /**
+   * Fold a carrier's own wording under one line: each quote as the document prints it, with
+   * what it is about and a link to the document.
+   *
+   * :param title: The line that opens the fold.
+   * :param items: [{label, quote, source}] where source has title and url.
+   * :return: The details element.
+   */
+  renderWording(title, items) {
+    const box = el("details", "wording");
+    box.append(el("summary", "", title));
+    const list = el("ul", "surcharges-list");
+    items.forEach((item, index) => {
+      const entry = el("li", "");
+      if (item.label) {
+        entry.append(el("span", "surcharge-label", item.label));
+      }
+      if (item.quote) {
+        const quote = el("blockquote", "wording-quote", item.quote);
+        quote.lang = "sr";
+        entry.append(quote);
+      } else if (item.page) {
+        entry.append(el("p", "wording-table", `Read from the price table on page ${item.page}`));
+      }
+      // Lines from one document in a row share one link, under the last of them.
+      const next = items[index + 1];
+      const url = item.source && item.source.url;
+      if (url && !(next && next.source && next.source.url === url)) {
+        const link = el("a", "wording-link", item.source.title);
+        link.href = url;
+        link.rel = "noopener";
+        link.target = "_blank";
+        entry.append(link);
+      }
+      list.append(entry);
+    });
+    box.append(list);
+    return box;
+  }
+
+  /**
+   * What a priced line rests on, in the carrier's words: when it arrives and on what terms, then
+   * every number of the breakdown next to the line of the price list it comes from.
+   *
+   * :param line: A priced line of the quote; a prepaid line has no cash-on-delivery evidence.
+   * :return: [{label, quote, page, source}] for renderWording.
+   */
+  wordingOf(line) {
+    const prices = [];
+    for (const evidence of line.sources) {
+      const name = PRICE_LABELS[evidence.what];
+      const label = evidence.amount ? `${name}, ${evidence.amount}` : name;
+      prices.push({ label, quote: evidence.quote, page: evidence.page, source: evidence });
+    }
+    const priced = new Set(prices.map((item) => item.quote).filter(Boolean));
+    const terms = [];
+    if (line.delivery.quote) {
+      terms.push({ label: "Arrives", quote: line.delivery.quote, source: line.delivery });
+      for (const condition of line.delivery.conditions) {
+        // A term that is also the line a fee is priced from is shown once, with its amount.
+        if (!priced.has(condition.quote)) {
+          terms.push({ label: CONDITION_LABELS[condition.what] || null, quote: condition.quote, source: condition });
+        }
+      }
+    }
+    return [...terms, ...prices];
   }
 
   /**

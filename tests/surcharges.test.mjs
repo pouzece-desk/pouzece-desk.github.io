@@ -33,8 +33,8 @@ test("surcharges are a list of their own, not notes, with how each was checked",
   assert.equal(line.notes.some((note) => /Not included|Fragile|Listed zone/.test(note)), false);
   // The total leaves surcharges out: 500 shipping + 50 cash-on-delivery fee.
   assert.equal(line.totalPara, 55000);
-  // A price read by eye carries its page and the mark, with no quote.
-  assert.deepEqual(line.sources[0], { what: "shipping", source: "s1", quote: null, page: 4, verifiedVisually: true });
+  // A price read by eye carries its page and the mark, with no quote, and the amount it gives (500 RSD).
+  assert.deepEqual(line.sources[0], { what: "shipping", amountPara: 50000, source: "s1", quote: null, page: 4, verifiedVisually: true });
 });
 
 test("the assistant gets each surcharge with its document link, page and check", () => {
@@ -66,7 +66,8 @@ test("the page folds each carrier's surcharges under one line with their count",
   const items = document.getElementById("quote-results").children[1].children;
   for (const item of items) {
     const line = quote.results.find((entry) => entry.carrierId === item.dataset.carrier);
-    const folds = item.querySelectorAll("details");
+    // The fold with the carrier's wording on the delivery time is a fold of its own.
+    const folds = item.querySelectorAll("details").filter((fold) => fold.className.split(" ").includes("surcharges"));
     if (line.status !== "priced") {
       assert.equal(folds.length, 0);
       continue;

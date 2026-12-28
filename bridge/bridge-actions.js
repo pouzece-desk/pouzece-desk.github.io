@@ -5,7 +5,7 @@
 //
 // Every read returns only public data: the carriers' published price lists and what the
 // page itself shows. They never read the visitor's ledger, which stays on the page.
-import { quoteParcel, codFees, carrierOverview } from "../js/quote-service.js";
+import { quoteParcel, codFees, carrierOverview, DELIVERY_PROPERTIES } from "../js/quote-service.js";
 import { SNAPSHOT } from "../data/carriers.js";
 import { belgradeToday, humanDate } from "../js/format.js";
 
@@ -21,6 +21,7 @@ class BridgeActions {
     weightKg: { type: "number", minimum: 0.001, maximum: 100, description: "Real parcel weight in kg, e.g. 1.2." },
     codRsd: { type: "number", minimum: 0, maximum: 1000000, description: "Cash-on-delivery amount in RSD the buyer pays the courier. 0 for a prepaid parcel." },
     destination: { type: "string", enum: ["address", "parcel_locker", "post_office"], description: "Where the parcel goes." },
+    ...DELIVERY_PROPERTIES,
     lengthCm: { type: "number", minimum: 0.1, maximum: 300, description: "Box length in cm. Give all three sides or none." },
     widthCm: { type: "number", minimum: 0.1, maximum: 300, description: "Box width in cm." },
     heightCm: { type: "number", minimum: 0.1, maximum: 300, description: "Box height in cm." },
@@ -71,7 +72,7 @@ class BridgeActions {
   static quoteAction() {
     return {
       name: "quote_parcel",
-      description: "Price one parcel with every carrier from their published price lists: shipping, cash-on-delivery fee, payout fee and total for each, cheapest first, with each rule and its source document, plus carriers that cannot take it and why. Changes nothing. Report amounts exactly as returned.",
+      description: "Price one parcel with every carrier from their published price lists: shipping, cash-on-delivery fee, payout fee and total for each, cheapest first, with each rule and its source document, plus carriers that cannot take it and why. One timing per call. Changes nothing. Report amounts exactly as returned.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,

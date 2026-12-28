@@ -99,6 +99,32 @@ class ScriptRepairTest {
     assert.equal(ScriptRepair.text("abвг", []), "abвг");
   }
 
+  /**
+   * Two carriers name their terms alike, D Express in Latin ("Opšti uslovi za obavljanje
+   * poštanskih usluga") and Pošta Srbije in Cyrillic: a title mostly in Cyrillic stays Cyrillic
+   * and only its broken word is mended, and one mostly in Latin is put back in Latin.
+   */
+  static testTitleOfTheOtherScriptDoesNotFlipTheLine() {
+    const titles = ["Opšti uslovi za obavljanje poštanskih usluga", "Општи услови за обављање поштанских услуга изван опсега универзалне поштанске услуге"];
+    assert.ok(ScriptRepairTest.TITLES.includes(titles[0]) && ScriptRepairTest.TITLES.includes(titles[1]));
+    assert.equal(ScriptRepair.text("Извор: Општи услови за обavljanje поштанских услуга", titles), "Извор: Општи услови за обављање поштанских услуга");
+    assert.equal(ScriptRepair.text("Source: Opšti uslovi za обављање poštanskih usluga", titles), "Source: Opšti uslovi za obavljanje poštanskih usluga");
+    // Half and half is not outvoted: the title is put back in its own script.
+    assert.equal(ScriptRepair.text("Source: Opšti uslovi za обављање поштанских услуга", [titles[0]]), "Source: Opšti uslovi za obavljanje poštanskih usluga");
+  }
+
+  /** Ids written in Cyrillic, or with a broken word, stay as the model wrote them: the runtime finds widgets by id. */
+  static testCyrillicIdsStay() {
+    const given = { version: 1, components: [
+      { kind: "info", id: "цене", title: "Цeне", fields: { "Пошта": "450 RSD" } },
+      { kind: "choice", id: "Пoшта-избор", title: "Изaбери", options: [{ title: "Пoшта", value: "Пoшта" }] },
+    ] };
+    const mended = ScriptRepair.presentation(given, []);
+    assert.deepEqual(mended.components.map((c) => c.id), ["цене", "Пoшта-избор"]);
+    assert.deepEqual([mended.components[0].title, mended.components[1].title, mended.components[1].options[0].title], ["Цене", "Изабери", "Пошта"]);
+    assert.equal(mended.components[1].options[0].value, "Пoшта");
+  }
+
   /** A widget that the model built for one answer, with words broken as in live answers. */
   static brokenWidgets() {
     return {
@@ -248,3 +274,5 @@ test("a mixed word with no clear Serbian spelling stays", ScriptRepairTest.testU
 test("the words of each kind of widget are mended and what the page acts on stays", ScriptRepairTest.testWidgetTextIsMended);
 test("an HTML report keeps its tags and has its words mended", ScriptRepairTest.testHtmlReportKeepsItsTags);
 test("the chat shows the mended answer and widgets and the model's history keeps the original", ScriptRepairTest.testPageShowsTheMendedAnswer);
+test("a title mostly in the other script does not flip the line's script", ScriptRepairTest.testTitleOfTheOtherScriptDoesNotFlipTheLine);
+test("ids in Cyrillic or with broken words stay as the model wrote them", ScriptRepairTest.testCyrillicIdsStay);

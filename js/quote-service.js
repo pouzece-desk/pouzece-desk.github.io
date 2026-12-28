@@ -1,7 +1,7 @@
 // Quotes as plain JSON with readable amounts and full source links. No DOM and no storage:
 // the page, the assistant actions and the action bridge (other agent sites) all use it.
 import { CARRIERS, SOURCES, SNAPSHOT } from "../data/carriers.js";
-import { quoteAll, codFeesAll } from "./pricing.js";
+import { quoteAll, codFeesAll, TIMINGS, TIMING_LABELS, ROUTES, ROUTE_LABELS, ROUTE_TIMINGS } from "./pricing.js";
 import { rsd } from "./format.js";
 
 /** Readable names of the destinations. */
@@ -12,6 +12,17 @@ export const DESTINATION_LABELS = Object.freeze({
 });
 
 /** What every quote says about where its numbers come from. */
+export { TIMING_LABELS, ROUTE_LABELS };
+
+/**
+ * The delivery-time and route properties of a parcel, for the input schemas of the page's
+ * assistant actions and of the action bridge.
+ */
+export const DELIVERY_PROPERTIES = Object.freeze({
+  timing: { type: "string", enum: [...TIMINGS], description: "Default next_day." },
+  route: { type: "string", enum: [...ROUTES], description: `Needed for ${ROUTE_TIMINGS.join(", ")}.` },
+});
+
 export const DISCLAIMER = "From the carriers' price lists filed with the regulator (RATEL) and their own websites. Contract prices, promotions and surcharges not listed here may differ.";
 
 /**
@@ -51,11 +62,19 @@ export function presentLine(line, codPara) {
     notes: line.notes,
   };
   if (line.status !== "priced") {
-    return out;
+    return line.sources.length ? { ...out, sources: line.sources.map(presentEvidence) } : out;
   }
   return {
     ...out,
     service: line.serviceLabel,
+    delivery: {
+      timing: line.delivery.timing,
+      timingLabel: TIMING_LABELS[line.delivery.timing],
+      promise: line.delivery.promise,
+      quote: line.delivery.quote,
+      ...describeSource(line.delivery.source),
+      conditions: line.delivery.conditions.map((item) => ({ what: item.what, quote: item.quote, ...describeSource(item.source) })),
+    },
     chargeableKg: line.chargeableKg,
     weightBasis: line.weightBasis,
     shipping: rsd(line.shippingPara),
@@ -69,8 +88,21 @@ export function presentLine(line, codPara) {
     surchargesNotIncluded: line.surcharges.map((item) => ({ label: item.label, rule: item.rule, quote: item.quote, page: item.page, verifiedVisually: item.verifiedVisually, ...describeSource(item.source) })),
     youKeepIfYouPayAllFees: codPara > 0 ? rsd(codPara - line.totalPara) : null,
     vat: line.vatNote,
-    sources: line.sources.map((item) => ({ what: item.what, quote: item.quote, page: item.page, verifiedVisually: item.verifiedVisually, ...describeSource(item.source) })),
+    sources: line.sources.map(presentEvidence),
   };
+}
+
+/**
+ * One number's or promise's evidence as the page and the assistant read it: the quote, the page
+ * and the document it is from.
+ *
+ * :param item: {what, amountPara?, quote, page, verifiedVisually, source} from a priced line.
+ * :return: The same with the source document described and the amount, when the item has one,
+ *     as the page shows money.
+ */
+function presentEvidence(item) {
+  const amount = Number.isInteger(item.amountPara) ? { amount: rsd(item.amountPara) } : {};
+  return { what: item.what, ...amount, quote: item.quote, page: item.page, verifiedVisually: item.verifiedVisually, ...describeSource(item.source) };
 }
 
 /**
@@ -88,7 +120,13 @@ export function quoteParcel(input) {
   const cheapest = result.lines.find((line) => line.carrierId === result.cheapestId);
   return {
     ok: true,
-    request: { ...result.request, destinationLabel: DESTINATION_LABELS[result.request.destination] },
+    request: {
+      ...result.request,
+      destinationLabel: DESTINATION_LABELS[result.request.destination],
+      timingLabel: TIMING_LABELS[result.request.timing],
+      routeLabel: result.request.route ? ROUTE_LABELS[result.request.route] : null,
+    },
+    comparedWithin: `Only carriers that deliver ${TIMING_LABELS[result.request.timing].toLowerCase()} are priced and ranked; a different delivery time is a different comparison.`,
     results: result.lines.map((line) => presentLine(line, codPara)),
     cheapest: cheapest ? { carrierId: cheapest.carrierId, carrier: cheapest.carrierName, total: rsd(cheapest.totalPara) } : null,
     pricesAsOf: SNAPSHOT.retrieved,
@@ -122,7 +160,7 @@ export function codFees(input) {
         payoutFeeRule: line.payoutFeeRule,
         fees: rsd(line.feesPara),
         notes: line.notes,
-        sources: line.sources.map((item) => ({ what: item.what, quote: item.quote, page: item.page, verifiedVisually: item.verifiedVisually, ...describeSource(item.source) })),
+        sources: line.sources.map(presentEvidence),
       }),
     pricesAsOf: SNAPSHOT.retrieved,
     disclaimer: DISCLAIMER,
@@ -139,7 +177,7 @@ export function carrierOverview() {
     id: carrier.id,
     name: carrier.name,
     operator: carrier.operator,
-    services: carrier.services.map((service) => service.label_en),
+    services: carrier.services.map((service) => `${service.label_en} (${TIMING_LABELS[service.timing].toLowerCase()})`),
     // Only whether the service exists: the fee rule in words sits next to its amount in a quote.
     cashOnDelivery: carrier.cod && carrier.cod.available ? "Available" : "No published service",
     parcelLocker: carrier.parcel_locker && carrier.parcel_locker.exists === true

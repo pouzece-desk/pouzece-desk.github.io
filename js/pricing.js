@@ -6,7 +6,37 @@ import { rsd as formatRsd } from "./format.js";
 /** Destinations a seller can choose for the parcel. */
 export const DESTINATIONS = Object.freeze(["address", "parcel_locker", "post_office"]);
 
-/** Service ids in carriers.json that serve each destination. */
+/**
+ * When the parcel should arrive. Carriers are compared only within one of these, since a
+ * same-day price and a next-day price buy different things. Each service in carriers.json
+ * names its own in "timing".
+ */
+export const TIMINGS = Object.freeze(["next_day", "same_day", "same_day_hours", "scheduled", "standard"]);
+
+/** The timing words the page and the reasons use. */
+export const TIMING_LABELS = Object.freeze({
+  next_day: "Next working day",
+  same_day: "Same day",
+  same_day_hours: "Same day, by a set hour",
+  scheduled: "At an agreed time",
+  standard: "Within 5 working days",
+});
+
+/** Where the parcel goes from and to. Same-day promises hold only inside one town. */
+export const ROUTES = Object.freeze(["same_belgrade", "same_novi_sad", "same_other", "between"]);
+
+/** The route words the page and the reasons use. */
+export const ROUTE_LABELS = Object.freeze({
+  same_belgrade: "Within Belgrade",
+  same_novi_sad: "Within Novi Sad",
+  same_other: "Within another town",
+  between: "Between two towns",
+});
+
+/** Timings whose services depend on the route, so the request must give one. */
+export const ROUTE_TIMINGS = Object.freeze(["same_day", "same_day_hours"]);
+
+/** Service ids in carriers.json that serve each destination the next working day. */
 const SERVICE_FOR_DESTINATION = Object.freeze({
   address: "next_day_address",
   parcel_locker: "next_day_parcel_locker",
@@ -70,7 +100,8 @@ function roundKg(kg) {
 /**
  * Validate a quote request before any carrier is priced.
  *
- * :param input: {weightKg, codRsd, destination, lengthCm?, widthCm?, heightCm?}.
+ * :param input: {weightKg, codRsd, destination, timing?, route?, lengthCm?, widthCm?, heightCm?}.
+ *     timing defaults to next_day; route is needed only for a timing in ROUTE_TIMINGS.
  * :return: {ok: true, value} with normalised numbers, or {ok: false, reason, field}.
  */
 export function validateQuoteInput(input) {
@@ -87,6 +118,23 @@ export function validateQuoteInput(input) {
   }
   if (!DESTINATIONS.includes(input.destination)) {
     return { ok: false, field: "destination", reason: "Choose where the parcel goes: address, parcel_locker or post_office." };
+  }
+  const blank = (value) => value === undefined || value === null || value === "";
+  const timing = blank(input.timing) ? "next_day" : input.timing;
+  if (!TIMINGS.includes(timing)) {
+    return { ok: false, field: "timing", reason: `Choose when the parcel should arrive: ${TIMINGS.join(", ")}.` };
+  }
+  if (timing !== "next_day" && input.destination !== "address") {
+    return { ok: false, field: "destination", reason: "Only next-day delivery goes to a parcel locker or a post office. For this delivery time, choose the buyer's address." };
+  }
+  let route = null;
+  if (ROUTE_TIMINGS.includes(timing)) {
+    if (!ROUTES.includes(input.route)) {
+      return { ok: false, field: "route", reason: `Same-day delivery depends on where the parcel goes from and to. Choose one: ${ROUTES.join(", ")}.` };
+    }
+    route = input.route;
+  } else if (!blank(input.route) && !ROUTES.includes(input.route)) {
+    return { ok: false, field: "route", reason: `Unknown route. Choose one: ${ROUTES.join(", ")}.` };
   }
   const sides = ["lengthCm", "widthCm", "heightCm"];
   const given = sides.filter((side) => input[side] !== undefined && input[side] !== null && input[side] !== "");
@@ -107,6 +155,8 @@ export function validateQuoteInput(input) {
       weightKg: roundKg(weightKg),
       codRsd,
       destination: input.destination,
+      timing,
+      route,
       dimsCm: given.length === 3 ? [dims.lengthCm, dims.widthCm, dims.heightCm] : null,
     },
   };
@@ -317,23 +367,25 @@ function codRefusal(carrier, codRsd) {
  *
  * :param carrier: A carrier from carriers.json that takes this amount (see codRefusal).
  * :param codPara: The cash-on-delivery amount in para, more than 0.
+ * :param codFee: The fee rule for collecting the amount: the carrier's, unless a service has its own.
+ * :param codSource: The source of codFee.
  * :return: {codFeePara, codFeeRule, payoutFeePara, payoutFeeRule, sources, notes}.
  */
-export function codCharges(carrier, codPara) {
-  const cod = feeFor(carrier.cod.fee, codPara);
+export function codCharges(carrier, codPara, codFee = carrier.cod.fee, codSource = carrier.cod.source) {
+  const cod = feeFor(codFee, codPara);
   const out = {
     codFeePara: cod.para,
     codFeeRule: cod.rule,
     payoutFeePara: 0,
     payoutFeeRule: null,
-    sources: [{ what: "cod_fee", source: carrier.cod.source, ...evidence(feeEvidence(carrier.cod.fee, cod)) }],
+    sources: [{ what: "cod_fee", amountPara: cod.para, source: codSource, ...evidence(feeEvidence(codFee, cod)) }],
     notes: [],
   };
   if (carrier.cod.payout_fee) {
     const payout = feeFor(carrier.cod.payout_fee, codPara);
     out.payoutFeePara = payout.para;
     out.payoutFeeRule = payout.rule;
-    out.sources.push({ what: "payout_fee", source: carrier.cod.payout_fee.source || carrier.cod.source, ...evidence(feeEvidence(carrier.cod.payout_fee, payout)) });
+    out.sources.push({ what: "payout_fee", amountPara: payout.para, source: carrier.cod.payout_fee.source || carrier.cod.source, ...evidence(feeEvidence(carrier.cod.payout_fee, payout)) });
     if (carrier.cod.payout_fee.payer) {
       out.notes.push(`Payout fee is paid by: ${carrier.cod.payout_fee.payer}, per the carrier's terms.`);
     }
@@ -341,6 +393,139 @@ export function codCharges(carrier, codPara) {
     out.notes.push("The carrier's published list has no separate fee for paying the collected money to your account; ask the carrier.");
   }
   return out;
+}
+
+/**
+ * The charges of a cash-on-delivery parcel whose weight price already covers the collection, so
+ * the fee on the amount is the declared-value fee (Pošta Srbije's Откупни пакет). The amount may
+ * not exceed the declared value, so the parcel is priced with a declared value equal to it.
+ *
+ * :param carrier: A carrier from carriers.json that takes this amount.
+ * :param service: The service, with extra_fee and cod_limit_quote.
+ * :param codPara: The cash-on-delivery amount in para, more than 0.
+ * :return: As codCharges().
+ */
+function declaredValueCharges(carrier, service, codPara) {
+  const charges = codCharges(carrier, codPara, service.extra_fee, service.extra_fee.source);
+  charges.codFeeRule = `declared-value fee, ${charges.codFeeRule}`;
+  charges.notes.unshift("The weight price covers cash on delivery; the fee shown is for a declared value equal to the cash-on-delivery amount, the lowest the post's terms allow.");
+  charges.sources.push({ what: "cod_limit", source: service.cod_limit_source, ...evidence({ quote: service.cod_limit_quote }) });
+  return charges;
+}
+
+/**
+ * A label as it reads inside a sentence: "Within Belgrade" becomes "within Belgrade".
+ *
+ * :param label: A label from TIMING_LABELS or ROUTE_LABELS.
+ * :return: The label with a small first letter.
+ */
+function lowerFirst(label) {
+  return label.charAt(0).toLowerCase() + label.slice(1);
+}
+
+/**
+ * A list of routes in words, in the order of ROUTES: "within Belgrade or within Novi Sad".
+ *
+ * :param routes: Route ids.
+ * :return: The words.
+ */
+function routesText(routes) {
+  const words = ROUTES.filter((id) => routes.includes(id)).map((id) => lowerFirst(ROUTE_LABELS[id]));
+  return words.length > 1 ? `${words.slice(0, -1).join(", ")} or ${words[words.length - 1]}` : words[0];
+}
+
+/**
+ * Pick the carrier's service for the request's destination, delivery time and route.
+ *
+ * :param carrier: A carrier from carriers.json.
+ * :param request: The validated request.
+ * :return: {ok: true, service, notes}, or {ok: false, status, reason, sources} when the carrier
+ *     publishes nothing for this delivery time or offers it only on other routes.
+ */
+function serviceFor(carrier, request) {
+  if (request.timing === "next_day") {
+    const service = carrier.services.find((item) => item.id === SERVICE_FOR_DESTINATION[request.destination]);
+    if (service) {
+      return { ok: true, service, notes: [] };
+    }
+    if (request.destination === "parcel_locker" && carrier.parcel_locker && carrier.parcel_locker.same_price_as_address) {
+      return { ok: true, service: carrier.services.find((item) => item.id === "next_day_address"), notes: ["Parcel locker delivery costs the same as delivery to an address, per the carrier."] };
+    }
+    return { ok: false, status: "no_public_data", reason: "No published price for this delivery option.", sources: [] };
+  }
+  const offered = carrier.services.filter((item) => item.timing === request.timing);
+  if (!offered.length) {
+    return { ok: false, status: "no_public_data", reason: `No published service for this delivery time (${lowerFirst(TIMING_LABELS[request.timing])}).`, sources: [] };
+  }
+  const service = offered.find((item) => !item.routes || item.routes.includes(request.route));
+  if (service) {
+    return { ok: true, service, notes: [] };
+  }
+  const routes = offered.flatMap((item) => item.routes);
+  const sources = offered.map((item) => item.routes_quote
+    ? { what: "route", source: item.source, ...evidence({ quote: item.routes_quote }) }
+    : { what: "route", source: item.delivery.source, ...evidence(item.delivery) });
+  return {
+    ok: false,
+    status: "not_on_route",
+    reason: `${TIMING_LABELS[request.timing]} delivery only ${routesText(routes)}, not ${lowerFirst(ROUTE_LABELS[request.route])}.`,
+    sources,
+  };
+}
+
+/**
+ * Price a service for a chargeable weight: its own weight bands, or the bands of the service it
+ * adds to (base_service) plus its published fixed fee (extra).
+ *
+ * :param carrier: A carrier from carriers.json.
+ * :param service: The chosen service.
+ * :param kg: Chargeable weight in kg.
+ * :return: {ok: true, para, rule, sources} or {ok: false, reason}.
+ */
+function priceOf(carrier, service, kg) {
+  const base = service.base_service ? carrier.services.find((item) => item.id === service.base_service) : service;
+  const price = servicePrice(base, kg);
+  if (!price.ok) {
+    return price;
+  }
+  // A weight row or the rate over the top row may come from another document than the service.
+  const row = price.over || price.band;
+  const sources = [{ what: "shipping", amountPara: price.para, source: (row && row.source) || base.source, ...evidence(row) }];
+  if (service.price_rule_quote) {
+    sources.push({ what: "delivery_time_price", source: service.price_rule_source, ...evidence({ quote: service.price_rule_quote }) });
+  }
+  if (!service.extra) {
+    return { ...price, sources };
+  }
+  sources.push({ what: "delivery_time_fee", amountPara: toPara(service.extra.fixed_rsd), source: service.extra.source, ...evidence(service.extra) });
+  return {
+    ok: true,
+    para: price.para + toPara(service.extra.fixed_rsd),
+    rule: `${price.rule} + ${money(service.extra.fixed_rsd)} ${service.extra.label_en}`,
+    sources,
+  };
+}
+
+/**
+ * When the service delivers, in words, with the carrier's own wording and the other conditions
+ * its documents attach to that promise (hours, zone, areas, cash on delivery, caveats).
+ *
+ * :param service: A service from carriers.json.
+ * :return: {timing, promise, quote, source, conditions: [{what, quote, source}]}; promise, quote
+ *     and source are null when the carrier publishes no delivery time for the service.
+ */
+function deliveryOf(service) {
+  const delivery = service.delivery;
+  if (!delivery) {
+    return { timing: service.timing || "next_day", promise: null, quote: null, source: null, conditions: [] };
+  }
+  const conditions = Object.keys(delivery)
+    .filter((key) => key.endsWith("_quote"))
+    .map((key) => {
+      const what = key.slice(0, -"_quote".length);
+      return { what, quote: delivery[key], source: delivery[`${what}_source`] };
+    });
+  return { timing: service.timing, promise: delivery.promise_en, quote: delivery.quote, source: delivery.source, conditions };
 }
 
 /**
@@ -373,20 +558,23 @@ export function quoteCarrier(carrier, request) {
     }
     line.notes.push(...locker.notes);
   }
-  const serviceId = SERVICE_FOR_DESTINATION[request.destination];
-  let service = carrier.services.find((item) => item.id === serviceId);
-  if (!service && request.destination === "parcel_locker" && carrier.parcel_locker && carrier.parcel_locker.same_price_as_address) {
-    service = carrier.services.find((item) => item.id === "next_day_address");
-    line.notes.push("Parcel locker delivery costs the same as delivery to an address, per the carrier.");
+  const chosen = serviceFor(carrier, request);
+  if (!chosen.ok) {
+    return { ...line, status: chosen.status, reason: chosen.reason, sources: chosen.sources };
   }
-  if (!service) {
-    return { ...line, status: "no_public_data", reason: "No published price for this delivery option." };
-  }
+  const service = chosen.service;
+  line.notes.push(...chosen.notes);
   const refusal = request.codRsd > 0 ? codRefusal(carrier, request.codRsd) : null;
   if (refusal) {
     return { ...line, ...refusal };
   }
-  const price = servicePrice(service, weight.kg);
+  if (request.codRsd > 0 && service.cod_allowed === null) {
+    return { ...line, status: "no_public_data", reason: "The carrier does not publish whether cash on delivery works with this delivery time." };
+  }
+  if (request.codRsd === 0 && service.requires_cod) {
+    return { ...line, status: "not_allowed", reason: `For this delivery time the published service is the cash-on-delivery parcel (${service.service_name_original}): enter the cash-on-delivery amount to price it.` };
+  }
+  const price = priceOf(carrier, service, weight.kg);
   if (!price.ok) {
     return { ...line, status: "not_allowed", reason: price.reason };
   }
@@ -394,12 +582,13 @@ export function quoteCarrier(carrier, request) {
   line.serviceLabel = service.label_en;
   line.shippingPara = price.para;
   line.shippingRule = price.rule;
-  line.sources.push({ what: "shipping", source: service.source, ...evidence(price.over || price.band) });
+  line.sources.push(...price.sources);
+  line.delivery = deliveryOf(service);
   line.codFeePara = 0;
   line.payoutFeePara = 0;
   const codPara = toPara(request.codRsd);
   if (codPara > 0) {
-    const charges = codCharges(carrier, codPara);
+    const charges = service.requires_cod ? declaredValueCharges(carrier, service, codPara) : codCharges(carrier, codPara);
     line.codFeePara = charges.codFeePara;
     line.codFeeRule = charges.codFeeRule;
     line.payoutFeePara = charges.payoutFeePara;

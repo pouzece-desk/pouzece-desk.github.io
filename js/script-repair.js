@@ -232,7 +232,13 @@ export class ScriptRepair {
           continue;
         }
         const scripts = new Set(found.map((w) => ScriptRepair.scriptOf(w.text)).filter(Boolean));
-        if (scripts.size > 1 || scripts.has("mixed")) {
+        // Carriers name documents alike ("Opšti uslovi ..." in Latin, "Општи услови ..." in
+        // Cyrillic): a title written mostly in the other script is that other document's title,
+        // or the visitor's script, so the words are mended one by one instead.
+        const own = ScriptRepair.scriptOf(titleWords.map((w) => w.text).join(""));
+        const count = (script) => found.filter((w) => ScriptRepair.scriptOf(w.text) === script).length;
+        const outvoted = (own === "latin" || own === "cyrillic") && count(own) < count(own === "latin" ? "cyrillic" : "latin");
+        if ((scripts.size > 1 || scripts.has("mixed")) && !outvoted) {
           const last = titleWords[titleWords.length - 1];
           spans.push({ start, end, replacement: title.slice(titleWords[0].index, last.index + last.text.length) });
         }

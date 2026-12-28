@@ -146,7 +146,7 @@ export class Ledger {
   /**
    * Append one entry. The caller has already priced the parcel.
    *
-   * :param fields: {reference, carrierId, carrierName, destination, chargeableKg, codPara, shippingPara, codFeePara, payoutFeePara, totalPara}.
+   * :param fields: {reference, carrierId, carrierName, destination, timing, chargeableKg, codPara, shippingPara, codFeePara, payoutFeePara, totalPara}.
    * :param now: The current Date.
    * :return: The new entry, or {ok: false, reason, field}.
    */
@@ -161,6 +161,7 @@ export class Ledger {
       carrierId: fields.carrierId,
       carrierName: fields.carrierName,
       destination: fields.destination,
+      timing: fields.timing,
       chargeableKg: fields.chargeableKg,
       codPara: fields.codPara,
       shippingPara: fields.shippingPara,

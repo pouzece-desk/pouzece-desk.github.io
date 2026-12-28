@@ -68,6 +68,7 @@ p { margin: 0; }
 .quote-form { padding: 24px; position: sticky; top: 84px; display: grid; gap: 18px; }
 .quote-form h2 { font-size: 16px; font-weight: 600; }
 .field { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.field[hidden] { display: none; }
 .field > label, .field > legend { font-size: 14px; font-weight: 500; color: var(--ink); padding: 0; margin-bottom: 6px; }
 .optional { font-weight: 400; color: var(--muted); }
 .hint { font-size: 13px; color: var(--muted); }
@@ -81,6 +82,9 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .dims { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto; align-items: center; gap: 6px; color: var(--muted); }
 .dims input { text-align: center; padding: 10px 6px; }
 .segmented { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--tint); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 3px; gap: 3px; }
+.segmented--wrap { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+.segmented--two { grid-template-columns: repeat(2, 1fr); }
+.segmented input:disabled + label { color: var(--muted); opacity: 0.55; cursor: not-allowed; }
 .segmented input { position: absolute; opacity: 0; pointer-events: none; }
 .segmented label { text-align: center; font-size: 13px; font-weight: 500; padding: 9px 4px; border-radius: 6px; cursor: pointer; color: var(--ink-2); min-height: 40px; display: flex; align-items: center; justify-content: center; transition: background 0.12s ease-out, color 0.12s ease-out; }
 .segmented input:checked + label { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
@@ -110,6 +114,10 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .result-name { font-size: 16px; font-weight: 600; }
 .result-total { margin-left: auto; white-space: nowrap; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .result-reason { color: var(--ink-2); font-size: 14px; }
+.breakdown-row--arrives dd.promise { display: block; color: var(--ink); font-weight: 500; text-wrap: pretty; }
+.wording-quote { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink); border-left: 2px solid var(--line-strong); padding-left: 10px; overflow-wrap: anywhere; }
+.wording-table { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.wording-link { font-size: 13px; color: var(--accent); overflow-wrap: anywhere; justify-self: start; }
 .tag { font-size: 13px; font-weight: 500; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
 .tag--best { background: var(--good-soft); color: var(--good); }
 .tag--muted { margin-left: auto; background: #f1f5f9; color: var(--ink-2); }
@@ -121,11 +129,11 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .breakdown .rule { text-align: right; text-wrap: pretty; }
 .breakdown .rule { color: var(--muted); font-size: 13px; font-weight: 400; }
 .result-notes { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); display: grid; gap: 4px; }
-.surcharges { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; }
-.surcharges summary { cursor: pointer; color: var(--ink); font-weight: 500; list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; border-radius: 6px; }
-.surcharges summary::-webkit-details-marker { display: none; }
-.surcharges summary::before { content: ""; width: 16px; height: 16px; flex: 0 0 auto; background: currentColor; -webkit-mask: var(--chevron) center / 16px no-repeat; mask: var(--chevron) center / 16px no-repeat; transition: transform 0.12s ease-out; }
-.surcharges[open] summary::before { transform: rotate(90deg); }
+.surcharges, .wording { font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 10px; }
+.surcharges summary, .wording summary { cursor: pointer; color: var(--ink); font-weight: 500; list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; border-radius: 6px; }
+.surcharges summary::-webkit-details-marker, .wording summary::-webkit-details-marker { display: none; }
+.surcharges summary::before, .wording summary::before { content: ""; width: 16px; height: 16px; flex: 0 0 auto; background: currentColor; -webkit-mask: var(--chevron) center / 16px no-repeat; mask: var(--chevron) center / 16px no-repeat; transition: transform 0.12s ease-out; }
+.surcharges[open] summary::before, .wording[open] summary::before { transform: rotate(90deg); }
 .surcharges-list { list-style: none; margin: 6px 0 0; padding: 0 0 0 22px; display: grid; gap: 8px; }
 .surcharges-list li { display: grid; gap: 2px; }
 .surcharge-label { color: var(--ink); text-wrap: pretty; }

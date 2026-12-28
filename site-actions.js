@@ -5,15 +5,17 @@
 import { App } from "./js/desk-page.js";
 import { MAX_REFERENCE_LENGTH } from "./js/ledger.js";
 import { TERMS, TERMS_TOPICS } from "./js/terms-panel.js";
+import { DELIVERY_PROPERTIES } from "./js/quote-service.js";
 
 /** Argument schemas shared by the quote and record actions. */
 const PARCEL_PROPERTIES = {
-  weightKg: { type: "number", minimum: 0.001, maximum: 100, description: "Real parcel weight in kg, from the visitor, e.g. 1.2." },
-  codRsd: { type: "number", minimum: 0, maximum: 1000000, description: "Cash-on-delivery amount in RSD the buyer pays the courier. 0 for a prepaid parcel." },
+  weightKg: { type: "number", minimum: 0.001, maximum: 100, description: "Real weight in kg, from the visitor." },
+  codRsd: { type: "number", minimum: 0, maximum: 1000000, description: "Cash on delivery in RSD; 0 if prepaid." },
   destination: { type: "string", enum: ["address", "parcel_locker", "post_office"], description: "Where the parcel goes." },
-  lengthCm: { type: "number", minimum: 0.1, maximum: 300, description: "Box length in cm. Give all three sides or none." },
-  widthCm: { type: "number", minimum: 0.1, maximum: 300, description: "Box width in cm." },
-  heightCm: { type: "number", minimum: 0.1, maximum: 300, description: "Box height in cm." },
+  ...DELIVERY_PROPERTIES,
+  lengthCm: { type: "number", minimum: 0.1, maximum: 300, description: "Box sides in cm: all three or none." },
+  widthCm: { type: "number", minimum: 0.1, maximum: 300 },
+  heightCm: { type: "number", minimum: 0.1, maximum: 300 },
 };
 
 /**
@@ -39,7 +41,7 @@ class SiteActions {
   static readStateAction() {
     return {
       name: "get_desk_state",
-      description: "Read today's date, the carriers and what each publishes (cash on delivery, parcel lockers, gaps), the date prices were retrieved, the comparison shown on the page, and the seller's ledger (money still with carriers, latest entries). Call it before answering about carriers, sources or the ledger, and again in each turn that needs it: the visitor can also use the page. It holds no fees: every amount, and the rule behind it, comes from website_quote_parcel, or website_cod_fees for cash-on-delivery fees alone.",
+      description: "Read today's date, the carriers and what each publishes (cash on delivery, parcel lockers, delivery times, gaps), the price date, the comparison on the page and the seller's ledger. Call it in each turn that answers about carriers, sources or the ledger: the visitor can also use the page. It holds no fees: every amount, and the rule behind it, comes from website_quote_parcel, or website_cod_fees for cash-on-delivery fees alone.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getState(),
@@ -50,7 +52,7 @@ class SiteActions {
   static quoteAction() {
     return {
       name: "quote_parcel",
-      description: "Price one parcel with every carrier from their published price lists: shipping, cash-on-delivery fee, payout fee and total for each, cheapest first, with each rule and its source document, plus carriers that cannot take it and why. Changes nothing on the page. Ask for weight, cash-on-delivery amount and destination if missing; for cash-on-delivery fees alone, call website_cod_fees instead. Report amounts exactly as returned, never compute your own.",
+      description: "Price one parcel with every carrier from its published prices: shipping, cash-on-delivery fee, payout fee and total for each, cheapest first, with each rule and its source document, plus carriers that cannot take it and why. Changes nothing. One timing per call. Ask for weight, cash-on-delivery amount and destination if missing; for cash-on-delivery fees alone, call website_cod_fees instead. Report amounts exactly as returned, never compute your own.",
       effect: "read",
       inputSchema: { type: "object", additionalProperties: false, required: ["weightKg", "codRsd", "destination"], properties: PARCEL_PROPERTIES },
       execute: (args) => App.page.quote(args),
@@ -61,13 +63,13 @@ class SiteActions {
   static codFeesAction() {
     return {
       name: "cod_fees",
-      description: "Give every carrier's cash-on-delivery fee and payout fee on one amount, lowest first, with each rule and its source document, plus carriers that do not take it and why. These fees depend on the amount alone, so it needs no weight or destination: call it when the visitor asks only about cash-on-delivery fees. Changes nothing. Report amounts exactly as returned, never compute your own.",
+      description: "Every carrier's cash-on-delivery and payout fees on one amount, lowest first, with rules and sources, plus carriers that do not take it and why. Needs no parcel: call it when the visitor asks only about these fees. Changes nothing. Report amounts exactly as returned, never compute your own.",
       effect: "read",
       inputSchema: {
         type: "object",
         additionalProperties: false,
         required: ["codRsd"],
-        properties: { codRsd: { type: "number", minimum: 0.01, maximum: 1000000, description: "Cash-on-delivery amount in RSD the buyer pays the courier." } },
+        properties: { codRsd: { type: "number", minimum: 0.01, maximum: 1000000, description: "Cash on delivery in RSD." } },
       },
       execute: (args) => App.page.codFees(args),
     };
@@ -77,7 +79,7 @@ class SiteActions {
   static showQuoteAction() {
     return {
       name: "show_quote_on_page",
-      description: "Show the comparison for one parcel in the page's calculator and fill its form with the same values, replacing what the calculator showed. Call it only when the visitor asks to see it on the page. Returns the same result as website_quote_parcel.",
+      description: "Show the comparison for one parcel in the page's calculator and fill its form with the same values. Call it only when the visitor asks to see it on the page. Returns the same result as website_quote_parcel.",
       effect: "write",
       inputSchema: { type: "object", additionalProperties: false, required: ["weightKg", "codRsd", "destination"], properties: PARCEL_PROPERTIES },
       execute: (args) => App.page.showQuote(args),
@@ -107,7 +109,7 @@ class SiteActions {
   static recordAction() {
     return {
       name: "record_parcel",
-      description: "Record one parcel in the seller's cash-on-delivery ledger in this browser. Entries cannot be deleted. First ask which carrier and the seller's own reference (an order number, never a buyer's name, email or phone). In the turn you call it, first call website_quote_parcel with the same parcel and wait for its result: pass that carrier's totalPara as expectedTotalPara. The browser asks the visitor to confirm. Returns the entry and the ledger totals, or ok false with the site's reason.",
+      description: "Record one parcel in the seller's cash-on-delivery ledger in this browser. Entries cannot be deleted. First ask which carrier and the seller's own reference (an order number, never a buyer's name, email or phone). In the turn you call it, first call website_quote_parcel with the same parcel and wait for its result: pass that carrier's totalPara as expectedTotalPara. The browser asks the visitor to confirm. Returns the entry and ledger totals, or ok false and why.",
       effect: "irreversible",
       inputSchema: {
         type: "object",

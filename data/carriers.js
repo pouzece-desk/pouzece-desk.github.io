@@ -96,6 +96,62 @@ export const SOURCES = Object.freeze({
     "doc_date": "2026-08-13",
     "sha256": "01630c7ba4f7c25fb6a2a5f5621fd3c8e5da34929691115116c715dab67ad6b3",
     "kind": "pdf-scan"
+  },
+  "dexpress_ou": {
+    "title": "Opšti uslovi za obavljanje poštanskih usluga",
+    "publisher": "D Express d.o.o. (filed with RATEL, ceneusluga.rs)",
+    "url": "https://ceneusluga.rs/operator/pricelist/Dexpress_OU.pdf",
+    "doc_date": null,
+    "sha256": "236475fbf76591feec4bcaaf3f3b9630bfb9e5fe5f163f97227b258c8322110d",
+    "kind": "pdf-scan"
+  },
+  "dexpress_same_day_html": {
+    "title": "Usluga - Dan za dan",
+    "publisher": "D Express d.o.o. (website)",
+    "url": "https://www.dexpress.rs/rs/dan-za-dan",
+    "doc_date": null,
+    "sha256": "eef577c4a0759191e56ea2a8356665c54da36ad1012dd0aa6c445db2e5381345",
+    "kind": "html"
+  },
+  "city_ou": {
+    "title": "Opšti uslovi za obavljanje poštanskih usluga",
+    "publisher": "City Express d.o.o. (filed with RATEL, ceneusluga.rs)",
+    "url": "https://ceneusluga.rs/operator/pricelist/CITY_EXPRESS_DOO_OU.pdf",
+    "doc_date": null,
+    "sha256": "63026af7127ce22f77024cee69a040e639cd9bb112ca670ee02e3f6451005fa5",
+    "kind": "pdf-scan"
+  },
+  "city_faq_html": {
+    "title": "Najčešća pitanja i odgovori",
+    "publisher": "City Express d.o.o. (website)",
+    "url": "https://www.cityexpress.rs/najcesca-pitanja-i-odgovori",
+    "doc_date": null,
+    "sha256": "70170a9958030be1fd0a552a0f421c93b522312095d4ba6950e9cd00727032ac",
+    "kind": "html"
+  },
+  "aks_ou": {
+    "title": "Opšti uslovi za obavljanje poštanskih usluga",
+    "publisher": "AKS d.o.o. (filed with RATEL, ceneusluga.rs)",
+    "url": "https://ceneusluga.rs/operator/pricelist/AKS_OU.pdf",
+    "doc_date": null,
+    "sha256": "0e3326f54dbec3b507dc4756fd50da464e8fc10714df063aef0afcef4d8ec2db",
+    "kind": "pdf-scan"
+  },
+  "bex_ou": {
+    "title": "Opšti uslovi za obavljanje poštanskih usluga",
+    "publisher": "Bexexpress d.o.o. Šabac (filed with RATEL, ceneusluga.rs)",
+    "url": "https://ceneusluga.rs/operator/pricelist/BEXEXPRESS_DOO_%C5%A0ABAC_OU1.pdf",
+    "doc_date": null,
+    "sha256": "5e3d999fd81a25e13315e535f43fac63f2c5d2710c33140769ac27ba136ebd2e",
+    "kind": "pdf-scan"
+  },
+  "bex_cenovnik_html": {
+    "title": "Cenovnik",
+    "publisher": "Bexexpress d.o.o. Šabac (website)",
+    "url": "https://bexexpress.rs/cenovnik",
+    "doc_date": null,
+    "sha256": "d38d75b0d2026f5c6bdcd6c5956c1dd318acef202148e8c2042d697557003b2e",
+    "kind": "html"
   }
 });
 export const CARRIERS = Object.freeze([
@@ -156,7 +212,13 @@ export const CARRIERS = Object.freeze([
         "max_kg_quote": "при чему максимална маса пошиљке не може бити већа од 50 kg",
         "max_kg_source": "posta_ou",
         "notes_en": "Over 20 kg accepted only where technically possible (General Terms). Whether 60 RSD per kg is added on top of the 10-20 kg price for each kg above 20, or applies otherwise, is not spelled out in the price list.",
-        "source": "posta_pe_ups3"
+        "source": "posta_pe_ups3",
+        "timing": "next_day",
+        "delivery": {
+          "promise_en": "Next working day by 19:00, if handed in before the last dispatch",
+          "quote": "услуга „Данас за сутра\", са роком уручења пошиљака до 19.00 часова наредног радног дана, ако су пошиљке примљене до одређеног времена претходног дана, односно пре последње отпреме пошиљака",
+          "source": "posta_ou"
+        }
       },
       {
         "id": "next_day_post_office",
@@ -205,7 +267,13 @@ export const CARRIERS = Object.freeze([
         "max_kg_source": "posta_ou",
         "notes_en": "Sender must hand in the parcel at a post office counter (no courier pickup) for this price.",
         "notes_quote": "Пружање услуге из ове тачке подразумева пријем пошиљака искључиво на шалтеру поште.",
-        "source": "posta_pe_ups3"
+        "source": "posta_pe_ups3",
+        "timing": "next_day",
+        "delivery": {
+          "promise_en": "Ready at the chosen post office the next working day",
+          "quote": "расположиве су за уручење у изабраној испоручној пошти наредног радног дана од дана пријема",
+          "source": "posta_ou"
+        }
       },
       {
         "id": "next_day_parcel_locker",
@@ -248,7 +316,13 @@ export const CARRIERS = Object.freeze([
         "max_kg_quote": "„Данас за сутра-испорука на пакетомату” могу бити максимално до 15 килограма",
         "max_kg_source": "posta_pe_ups3",
         "notes_en": "Same price table as post-office delivery (one table covers both). Max 15 kg, so the 10-20 kg band applies only up to 15 kg. Hand-in at a post office counter only.",
-        "source": "posta_pe_ups3"
+        "source": "posta_pe_ups3",
+        "timing": "next_day",
+        "delivery": {
+          "promise_en": "Ready in the chosen parcel locker the next working day",
+          "quote": "расположиве су за преузимање у одабраном пакетомату наредног радног дана од дана пријема",
+          "source": "posta_ou"
+        }
       },
       {
         "id": "standard_parcel_cod",
@@ -295,6 +369,7 @@ export const CARRIERS = Object.freeze([
         "max_kg_source": "posta_ou",
         "notes_en": "Weight price of the COD parcel already covers COD handling (do not add the 67 RSD Post Express COD fee). Add the declared-value fee (65 RSD up to 6,500 RSD, 1% above) and the payout fee. COD amount may not exceed the declared value. Over 20 kg only at certain post offices. Up to 10 kg this parcel is a universal service (universal-service General Terms); over 10 kg it falls under the terms for services outside the universal service.",
         "extra_fee": {
+          "type": "tiered",
           "id": "declared_value_parcel",
           "rule": "value <= 6500 RSD: 65 RSD; value > 6500 RSD: 1% of declared value",
           "tiers": [
@@ -314,7 +389,120 @@ export const CARRIERS = Object.freeze([
         "source": "posta_jp_ups3",
         "cod_limit_source": "posta_ou_upu",
         "cod_limit_over_10kg_quote": "Откупни износ не може бити већи од означене вредности пакета, осим у случају када укључује износ поштарине.",
-        "cod_limit_over_10kg_source": "posta_ou"
+        "cod_limit_over_10kg_source": "posta_ou",
+        "timing": "standard",
+        "requires_cod": true,
+        "delivery": {
+          "promise_en": "Within 5 working days",
+          "quote": "Пошта је у обавези да све примљене поштанске пошиљке у унутрашњем поштанском саобраћају уручи примаоцима у роковима не дужим од пет радних дана.",
+          "source": "posta_ou_upu"
+        }
+      },
+      {
+        "id": "same_day_address",
+        "timing": "same_day",
+        "label_en": "Same day, home/office delivery by 20:00",
+        "service_name_original": "Данас за данас",
+        "bands": [
+          {
+            "max_kg": 0.5,
+            "price_rsd": 820,
+            "quote": "до 0,5 820,00"
+          },
+          {
+            "max_kg": 1,
+            "price_rsd": 870,
+            "quote": "преко 0,5 до 1 870,00"
+          },
+          {
+            "max_kg": 2,
+            "price_rsd": 1050,
+            "quote": "преко 1 до 2 1.050,00"
+          },
+          {
+            "max_kg": 5,
+            "price_rsd": 1200,
+            "quote": "преко 2 до 5 1.200,00"
+          },
+          {
+            "max_kg": 10,
+            "price_rsd": 1400,
+            "quote": "преко 5 до 10 1.400,00"
+          },
+          {
+            "max_kg": 20,
+            "price_rsd": 1600,
+            "quote": "преко 10 до 20 1.600,00"
+          }
+        ],
+        "over_max": {
+          "from_kg": 20,
+          "to_kg": 50,
+          "per_kg_rsd": 60,
+          "quote": "1.600,00 За пошиљке преко 20 kg до 50 kg за сваки килограм или део 60,00 килограма (уколико постоје техничке могућности)"
+        },
+        "max_kg": 50,
+        "source": "posta_pe_ups3",
+        "delivery": {
+          "promise_en": "Same day by 20:00, if handed in by the post's cut-off time; only in the areas Pošta Srbije sets by its own act, which its published terms do not list",
+          "quote": "услуга „Данас за данас\", са роком уручења пошиљака до 20.00 часова истог дана, ако су пошиљке примљене до одређеног времена",
+          "source": "posta_ou",
+          "areas_quote": "експрес пошиљке могу се послати за она подручја која својим актом одреди Пошта Србије",
+          "areas_source": "posta_ou",
+          "cod_quote": "*Додаје се на основу цену по маси за услуге: „Данас за сутра”, „Данас за данас”, „Данас за одмах”",
+          "cod_source": "posta_pe_ups3"
+        }
+      },
+      {
+        "id": "same_day_hours_belgrade",
+        "timing": "same_day_hours",
+        "routes": [
+          "same_belgrade"
+        ],
+        "label_en": "Same day within Belgrade, by 16:00 or 18:00",
+        "service_name_original": "Данас за одмах",
+        "bands": [
+          {
+            "max_kg": 15,
+            "price_rsd": 1300,
+            "quote": "до 15 (подручје Београда) 1.300,00"
+          }
+        ],
+        "max_kg": 15,
+        "source": "posta_pe_ups3",
+        "delivery": {
+          "promise_en": "By 16:00 if handed in by 12:00; by 18:00 if handed in from 12:00 to 14:00",
+          "quote": "услуга „Данас за одмах\" на подручју Града Београда са роковима уручења пошиљака до 16,00 часова за пошиљке примљене до 12.00 часова и са роковима уручења до 18.00 часова за пошиљке примљене од 12.00 до 14.00 часова",
+          "source": "posta_ou",
+          "cod_quote": "*Додаје се на основу цену по маси за услуге: „Данас за сутра”, „Данас за данас”, „Данас за одмах”",
+          "cod_source": "posta_pe_ups3"
+        }
+      },
+      {
+        "id": "same_day_hours_local",
+        "timing": "same_day_hours",
+        "routes": [
+          "same_novi_sad",
+          "same_other"
+        ],
+        "label_en": "Same day within one town, within 3 hours",
+        "service_name_original": "Данас за одмах",
+        "bands": [
+          {
+            "max_kg": 15,
+            "price_rsd": 1200,
+            "quote": "до 15 (подручје осталих градова) 1.200,00"
+          }
+        ],
+        "max_kg": 15,
+        "source": "posta_pe_ups3",
+        "delivery": {
+          "promise_en": "Within 3 hours of pickup, inside the same town, where the post picks up at the sender's address",
+          "quote": "услуга „Данас за одмах\" (у осталим местима у којима је организован пријем пошиљака на адреси пошиљаоца), на подручју истог места, са роком уручења пошиљака до 3 сата од времена пријема",
+          "source": "posta_ou",
+          "cod_quote": "*Додаје се на основу цену по маси за услуге: „Данас за сутра”, „Данас за данас”, „Данас за одмах”",
+          "cod_source": "posta_pe_ups3"
+        }
       }
     ],
     "volumetric": null,
@@ -474,7 +662,13 @@ export const CARRIERS = Object.freeze([
           "quote": "Za sve pošiljke mase preko 50 kg, svaki naredni kilogram se naplaćuje dodatnih 45 dinara bez PDV-a, odnosno 54 dinara sa PDV-om."
         },
         "max_kg": null,
-        "source": "dexpress_ups"
+        "source": "dexpress_ups",
+        "timing": "next_day",
+        "delivery": {
+          "promise_en": "Next working day",
+          "quote": "Ekspres pošiljke u unutrašnjem poštanskom saobraćaju uručuju se u roku koji ne može biti duži od narednog radnog dana od dana prijema pošiljke.",
+          "source": "dexpress_ou"
+        }
       },
       {
         "id": "next_day_parcel_locker",
@@ -520,7 +714,74 @@ export const CARRIERS = Object.freeze([
         "notes_quote_source": "dexpress_locker_faq",
         "notes_quote": "Da li je jeftinija cena usluge ukoliko se pošiljka preuzima na paketomatu? Ne. Cena usluge je ista bez obzira na način isporuke",
         "source": "dexpress_ups",
-        "notes_source": "dexpress_locker_faq"
+        "notes_source": "dexpress_locker_faq",
+        "timing": "next_day",
+        "delivery": {
+          "promise_en": "Next working day",
+          "quote": "Ekspres pošiljke u unutrašnjem poštanskom saobraćaju uručuju se u roku koji ne može biti duži od narednog radnog dana od dana prijema pošiljke.",
+          "source": "dexpress_ou"
+        }
+      },
+      {
+        "id": "same_day_address",
+        "timing": "same_day",
+        "routes": [
+          "same_belgrade",
+          "same_novi_sad"
+        ],
+        "routes_quote": "*Usluga dan za dan dostupna u gradovima Beograd i Novi Sad prema definisanim rutama isporuke",
+        "label_en": "Same day within Belgrade or Novi Sad, 16:00 to 21:00",
+        "service_name_original": "dan za dan",
+        "bands": [
+          {
+            "max_kg": 0.5,
+            "price_rsd": 800,
+            "quote": "do 0,5 666,67 800,00"
+          },
+          {
+            "max_kg": 2,
+            "price_rsd": 900,
+            "quote": "0,51 - 2 750,00 900,00"
+          },
+          {
+            "max_kg": 5,
+            "price_rsd": 1000,
+            "quote": "2,01 - 5 833,33 1.000,00"
+          },
+          {
+            "max_kg": 10,
+            "price_rsd": 1200,
+            "quote": "5,01 - 10 1.000,00 1.200,00"
+          },
+          {
+            "max_kg": 20,
+            "price_rsd": 1500,
+            "quote": "10,01 - 20 1.250,00 1.500,00"
+          },
+          {
+            "max_kg": 30,
+            "price_rsd": 2000,
+            "quote": "20,01 - 30 1.666,67 2.000,00"
+          },
+          {
+            "max_kg": 50,
+            "price_rsd": 4000,
+            "quote": "30,01 - 50 3.333,33 4.000,00"
+          }
+        ],
+        "max_kg": 50,
+        "source": "dexpress_ups",
+        "delivery": {
+          "promise_en": "Same day, delivered between 16:00 and 21:00; order by phone from 08:00 to 12:00; city zone only",
+          "quote": "Ova usluga omogućava vam da vaša pošiljka stigne na odredište istog dana kada je i predata.",
+          "source": "dexpress_same_day_html",
+          "hours_quote": "isporuka će biti izvršena između 16 i 21h",
+          "hours_source": "dexpress_same_day_html",
+          "zone_quote": "isključivo u okviru gradske zone, bez okolnih mesta",
+          "zone_source": "dexpress_same_day_html",
+          "cod_quote": "nudimo vam mogućnost slanja pošiljki sa: Otkupninom",
+          "cod_source": "dexpress_same_day_html"
+        }
       }
     ],
     "volumetric": {
@@ -676,7 +937,15 @@ export const CARRIERS = Object.freeze([
         },
         "max_kg": null,
         "notes_en": "Website table is identical to the RATEL-filed PDF p.1 (checked visually); the website text is used for quotes because the PDF OCR is garbled on some lines. The list does not state a delivery deadline.",
-        "source": "city_pricelist_html"
+        "source": "city_pricelist_html",
+        "timing": "next_day",
+        "delivery": {
+          "promise_en": "Next working day; the carrier says it cannot guarantee 24 hours",
+          "quote": "Sve pošiljke primljene u toku radnog vremena, biće uručene prvog narednog radnog dana.",
+          "source": "city_ou",
+          "caveat_quote": "Zbog toga City Express ne može garantovati isporuku u roku od 24 časa",
+          "caveat_source": "city_faq_html"
+        }
       }
     ],
     "volumetric": null,
@@ -831,7 +1100,34 @@ export const CARRIERS = Object.freeze([
         "max_kg": 1000,
         "notes_en": "The 2026 list is titled 'Standardni cenovnik' without naming the delivery deadline (the 2024 version said 'danas za sutra'). Effective from 01.07.2026.",
         "notes_quote": "Važi od 01.07.2026.godine.",
-        "source": "aks_ups"
+        "source": "aks_ups",
+        "timing": "next_day",
+        "delivery": {
+          "promise_en": "Next working day",
+          "quote": "Ekspres usluge koje podrazumevaju prijem, usmeravanje, prenos i uručenje registrovanih poštanskih pošiljaka u najkraćim rokovima koji u unutrašnjem poštanskom saobraćaju ne mogu biti duži od narednog radnog dana od dana prijema pošiljke",
+          "source": "aks_ou"
+        }
+      },
+      {
+        "id": "scheduled_address",
+        "timing": "scheduled",
+        "base_service": "next_day_address",
+        "label_en": "Delivery at an agreed time (on request)",
+        "service_name_original": "Uručenje pošiljke u zakazano vreme",
+        "extra": {
+          "fixed_rsd": 1500,
+          "label_en": "agreed-time delivery",
+          "quote": "* Uručenje pošiljke u zakazano vreme - po upitu 1.500,00 RSD sa PDV-om",
+          "source": "aks_ups"
+        },
+        "source": "aks_ups",
+        "delivery": {
+          "promise_en": "At a time agreed with the carrier, on request (\"po upitu\")",
+          "quote": "Uručenje pošiljke u zakazano vreme - po upitu",
+          "source": "aks_ups",
+          "cod_quote": "*Za otkupne pošiljke na cenu usluge, dodaje se 0,2% od naznačenog iznosa otkupnine;",
+          "cod_source": "aks_ups"
+        }
       }
     ],
     "volumetric": {
@@ -893,7 +1189,7 @@ export const CARRIERS = Object.freeze([
         "percent": 1.5,
         "min_rsd": 202,
         "applies_to": "collection of the COD amount and payment to the client's current account",
-        "quote": "*Za otkupne pošiljke za koje se vrši naplata otkupnih iznosa i uplata na tekući račun Korisnika usluga, naplaćuje se 1,5% od otkupnog iznosa, a minimalno 202,00 RSD sa"
+        "quote": "*Za otkupne pošiljke za koje se vrši naplata otkupnih iznosa i uplata na tekući račun Korisnika usluga, naplaćuje se 1,5% od otkupnog iznosa, a minimalno 202,00 RSD sa PDV-om."
       },
       "max_cod_rsd": null,
       "notes_en": "Two separate lines: 0.2% of the COD amount added to the service price, and 1.5% (min 202 RSD incl. VAT) for collecting the COD amount and paying it into the client's current account. The list does not say whether both apply to the same shipment or who pays.",
@@ -990,7 +1286,56 @@ export const CARRIERS = Object.freeze([
           "quote": "* Preko 50 kg primenjuje se cena dodatnih 47,00 RSD sa PDV-om za svaki naredni kilogram."
         },
         "max_kg": null,
-        "source": "bex_ups"
+        "source": "bex_ups",
+        "timing": "next_day",
+        "delivery": {
+          "promise_en": "Next working day",
+          "quote": "radnog vremena uručuju se prvog narednog radnog dana",
+          "source": "bex_ou"
+        }
+      },
+      {
+        "id": "scheduled_address",
+        "timing": "scheduled",
+        "base_service": "next_day_address",
+        "label_en": "Delivery at an agreed time",
+        "service_name_original": "Uručenje pošiljke u zakazano vreme",
+        "extra": {
+          "fixed_rsd": 1728,
+          "label_en": "agreed-time delivery (r.b. 29)",
+          "quote": "29 Uručenje pošiljke u zakazano vreme 1.440,00 288,00 1.728,00",
+          "source": "bex_ups"
+        },
+        "source": "bex_ups",
+        "delivery": {
+          "promise_en": "At a time agreed with the carrier",
+          "quote": "Uručenje pošiljke u zakazano vreme",
+          "source": "bex_ups",
+          "cod_quote": "* Cene dopunskih usluga se dodaju na iznos poštarine za osnovnu uslugu.",
+          "cod_source": "bex_cenovnik_html"
+        }
+      },
+      {
+        "id": "same_day_address",
+        "timing": "same_day",
+        "base_service": "next_day_address",
+        "cod_allowed": null,
+        "label_en": "Same day, picked up at your address and delivered the same day",
+        "service_name_original": "Prijem i uručenje pošiljke u toku istog dana",
+        "extra": {
+          "fixed_rsd": 1728,
+          "label_en": "same-day courier (r.b. 29)",
+          "quote": "29 Uručenje pošiljke u zakazano vreme 1.440,00 288,00 1.728,00",
+          "source": "bex_ups"
+        },
+        "price_rule_quote": "Prijem i uručenje pošiljke u toku istog dana Cena za kategoriju pošiljke po masi (od r.b 1 do 9. Cenovnika) uvećana za tarifni stav r.b. 29.",
+        "price_rule_source": "bex_cenovnik_html",
+        "source": "bex_ups",
+        "delivery": {
+          "promise_en": "Same day: picked up at your address and delivered to the buyer's address the same day",
+          "quote": "Kurirske usluge koje podrazumevaju prijem registrovane poštanske pošiljke na adresi pošiljaoca i direktan prenos i uručenje istog dana na adresi primaoca.",
+          "source": "bex_ou"
+        }
       }
     ],
     "volumetric": {

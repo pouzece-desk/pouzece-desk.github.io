@@ -15,9 +15,9 @@ Live site: https://pouzece-desk.github.io/
 
 ## What it is
 
-- **The page** (`index.html`): a calculator (weight, cash-on-delivery amount, address,
-  parcel locker or post office, optional box size) that lists every carrier cheapest first,
-  with shipping, the cash-on-delivery fee, the payout fee, what the seller keeps, the
+- **The page** (`index.html`): a calculator (when the parcel should arrive, from and to for
+  same-day delivery, weight, cash-on-delivery amount, address, parcel locker or post office,
+  optional box size) that lists every carrier cheapest first, with when it delivers, shipping, the cash-on-delivery fee, the payout fee, what the seller keeps, the
   surcharges the total leaves out, and the source documents. Carriers that cannot take the
   parcel say why. A ledger records parcels in this browser only: entries cannot be deleted,
   only marked paid out or returned, and export to CSV. A sources table lists every document.
@@ -35,6 +35,19 @@ Live site: https://pouzece-desk.github.io/
   (`layer_fixes`), which `scripts/verify-sources.mjs` applies when it checks the quotes. A
   carrier without a public document for something is shown as "No published data", never
   guessed.
+- **Delivery times**: carriers are compared only within one delivery time, chosen first: next
+  working day, same day, same day by a set hour, at an agreed time, or within 5 working days.
+  A same-day price and a next-day price buy different things, so they are never ranked
+  together. Each service in `data/carriers.json` names its time (`timing`) and quotes the
+  carrier's own promise and its conditions (`delivery`: hours, area, cash on delivery,
+  caveats) from its general terms, price list or website. Where a carrier offers a time only
+  in some towns (D Express same day in Belgrade and Novi Sad, Pošta's "Данас за одмах"
+  inside one town), the visitor says from and to, and a carrier off the route says so with
+  the line of the document that limits it. A carrier that publishes no service for a time,
+  or does not publish whether cash on delivery works with it, shows "No published data"
+  with no price. Pošta's 5-working-day service is its cash-on-delivery parcel (Откупни
+  пакет): its weight price covers the collection, so the fee on the amount is the
+  declared-value fee on a declared value equal to the amount.
 
 ### The agent network
 
@@ -167,6 +180,9 @@ answer (`render_cruse`) are mended the same way, in the text the visitor reads: 
 labels, buttons, options, info fields, table cells, chart texts and reports, where each cell,
 paragraph or list item of an HTML report is a line of its own. What the page and the runtime
 act on stays: ids, action names and arguments, field keys, enum values, defaults and values.
+A title written mostly in the other script is left to the word-by-word mending, since carriers
+name documents alike in both scripts ("Opšti uslovi ..." of D Express and "Општи услови ..."
+of Pošta Srbije): putting it back would turn a Cyrillic line into Latin.
 The answer in the model's history, which the runtime keeps for the next message, and the
 widgets the runtime keeps to run their actions are the ones the model wrote.
 
@@ -202,6 +218,9 @@ the `Content-Security-Policy` the agentify-website skill suggests for
 - The ledger lives in this browser's storage. Another browser or a cleared storage starts
   empty; export to CSV to keep a copy.
 - The desk sends nothing to carriers and creates no shipments.
+- Pošta's 5-working-day parcel is priced only with cash on delivery: the price list's prepaid
+  parcel (Пакет) is not in the data. Same-day areas of Pošta are set by an act of Pošta that
+  its published terms do not list, and each such price says so.
 
 ## License
 

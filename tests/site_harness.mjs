@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { ActionRegistry } from "../runtime/actions.js";
+import { TIMINGS, ROUTES } from "../js/pricing.js";
 import { AgentNetwork } from "../runtime/kernel.js";
 import { buildToolTable } from "../runtime/runner.js";
 import { TraceBus } from "../runtime/trace.js";
@@ -381,6 +382,13 @@ export class DeskHarness {
     document.getElementById("q-height").value = values.height || "";
     for (const id of ["address", "parcel_locker", "post_office"]) {
       document.getElementById(`q-dest-${id}`).checked = id === values.destination;
+    }
+    // The delivery time and route, next day and none unless the test says otherwise.
+    for (const id of TIMINGS) {
+      document.getElementById(`q-timing-${id}`).checked = id === (values.timing || "next_day");
+    }
+    for (const id of ROUTES) {
+      document.getElementById(`q-route-${id}`).checked = id === values.route;
     }
     // The stand-in cannot search the page, so give it the ticked radio and the fields
     // the handler clears its earlier marks from.

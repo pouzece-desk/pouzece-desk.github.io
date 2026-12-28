@@ -1,6 +1,7 @@
 // Wires the page's own forms and buttons to the page object. Focus moves and form resets
 // live here, never in the operations, because the assistant calls the same operations.
-import { App } from "./desk-page.js";
+import { App, DeskPage } from "./desk-page.js";
+import { TIMINGS, ROUTES } from "./pricing.js";
 
 /**
  * Event handlers for the visitor's own use of the page.
@@ -11,6 +12,10 @@ class PageHandlers {
     const page = App.page;
     page.renderAll();
     document.getElementById("quote-form").addEventListener("submit", PageHandlers.onQuote);
+    for (const id of TIMINGS) {
+      document.getElementById(`q-timing-${id}`).addEventListener("change", () => page.syncDeliveryFields());
+    }
+    page.syncDeliveryFields();
     document.getElementById("quote-results").addEventListener("click", PageHandlers.onResultsClick);
     document.getElementById("record-form").addEventListener("submit", PageHandlers.onRecord);
     document.getElementById("record-cancel").addEventListener("click", PageHandlers.closeRecordDialog);
@@ -27,6 +32,8 @@ class PageHandlers {
     const value = (id) => document.getElementById(id).value.trim();
     const checked = document.querySelector("input[name='destination']:checked");
     return {
+      timing: DeskPage.checkedValue("q-timing", TIMINGS),
+      route: DeskPage.checkedValue("q-route", ROUTES),
       weightKg: value("q-weight"),
       codRsd: value("q-cod") || 0,
       destination: checked ? checked.value : "",
@@ -64,6 +71,7 @@ class PageHandlers {
     if (!result.ok) {
       PageHandlers.showError("quote-error", result, {
         weightKg: "q-weight", codRsd: "q-cod", destination: "q-dest-address",
+        timing: "q-timing-next_day", route: "q-route-same_belgrade",
         lengthCm: "q-length", widthCm: "q-width", heightCm: "q-height",
       });
       return;
@@ -96,6 +104,8 @@ class PageHandlers {
     const result = App.page.recordShipment({
       carrierId: dialog.dataset.carrier,
       destination: request.destination,
+      timing: request.timing,
+      route: request.route,
       weightKg: request.weightKg,
       codRsd: request.codRsd,
       lengthCm: request.dimsCm ? request.dimsCm[0] : undefined,

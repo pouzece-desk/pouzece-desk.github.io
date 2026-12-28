@@ -501,7 +501,7 @@ class AgentifiedSiteTest {
     const after = await DeskHarness.readState(registry);
     assert.notDeepEqual(after, before);
     assert.deepEqual(after.shownQuote, {
-      request: { weightKg: 1.2, codRsd: 4500, destination: "address", dimsCm: null, destinationLabel: "Buyer's address" },
+      request: { weightKg: 1.2, codRsd: 4500, destination: "address", timing: "next_day", route: null, dimsCm: null, destinationLabel: "Buyer's address", timingLabel: "Next working day", routeLabel: null },
       cheapest: { carrierId: "post_express", carrier: "Post Express (Pošta Srbije)", total: "617 RSD" },
     });
     assert.deepEqual(after.ledger, before.ledger);
@@ -514,7 +514,7 @@ class AgentifiedSiteTest {
     assert.equal(document.getElementById("quote-error").textContent, "");
     // The comparison lists every carrier, cheapest first, each Record button with its total.
     const results = document.getElementById("quote-results");
-    assert.equal(results.children[0].children[0].textContent, "1.2 kg · Buyer's address · 4,500 RSD cash on delivery");
+    assert.equal(results.children[0].children[0].textContent, "Next working day · 1.2 kg · Buyer's address · 4,500 RSD cash on delivery");
     for (const [carrierId, totalPara] of Object.entries(TOTALS_1_2KG)) {
       assert.equal(DeskHarness.recordButton(carrierId).dataset.total, String(totalPara));
     }
@@ -914,6 +914,7 @@ class AgentifiedSiteTest {
       reference: "Order 1042",
       carrier: "Post Express (Pošta Srbije)",
       destination: "Buyer's address",
+      timing: "Next working day",
       cashOnDelivery: "4,500 RSD",
       charges: "617 RSD",
       status: "awaiting",
@@ -927,6 +928,7 @@ class AgentifiedSiteTest {
       carrierId: "post_express",
       carrierName: "Post Express (Pošta Srbije)",
       destination: "address",
+      timing: "next_day",
       chargeableKg: 1.2,
       codPara: 450000,
       shippingPara: 50000,

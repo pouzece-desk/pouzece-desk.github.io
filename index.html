@@ -39,6 +39,26 @@
         <div class="wrap quote-grid">
           <form id="quote-form" class="card quote-form" novalidate aria-labelledby="quote-heading">
             <h2 id="quote-heading">Compare carriers</h2>
+            <fieldset class="field">
+              <legend>When should it arrive?</legend>
+              <div class="segmented segmented--wrap">
+                <input type="radio" id="q-timing-next_day" name="timing" value="next_day" checked><label for="q-timing-next_day">Next day</label>
+                <input type="radio" id="q-timing-same_day" name="timing" value="same_day"><label for="q-timing-same_day">Same day</label>
+                <input type="radio" id="q-timing-same_day_hours" name="timing" value="same_day_hours"><label for="q-timing-same_day_hours">By a set hour</label>
+                <input type="radio" id="q-timing-scheduled" name="timing" value="scheduled"><label for="q-timing-scheduled">Agreed time</label>
+                <input type="radio" id="q-timing-standard" name="timing" value="standard"><label for="q-timing-standard">Within 5 days</label>
+              </div>
+              <p class="hint">Carriers are compared only with others that deliver in the same time.</p>
+            </fieldset>
+            <fieldset id="q-route-field" class="field" hidden>
+              <legend>From and to</legend>
+              <div class="segmented segmented--two">
+                <input type="radio" id="q-route-same_belgrade" name="route" value="same_belgrade"><label for="q-route-same_belgrade">Within Belgrade</label>
+                <input type="radio" id="q-route-same_novi_sad" name="route" value="same_novi_sad"><label for="q-route-same_novi_sad">Within Novi Sad</label>
+                <input type="radio" id="q-route-same_other" name="route" value="same_other"><label for="q-route-same_other">Within another town</label>
+                <input type="radio" id="q-route-between" name="route" value="between"><label for="q-route-between">Between two towns</label>
+              </div>
+            </fieldset>
             <div class="field">
               <label for="q-weight">Weight</label>
               <div class="input-unit"><input id="q-weight" name="weight" type="number" inputmode="decimal" min="0.001" max="100" step="0.001" required value="1.2"><span>kg</span></div>
@@ -55,6 +75,7 @@
                 <input type="radio" id="q-dest-parcel_locker" name="destination" value="parcel_locker"><label for="q-dest-parcel_locker">Parcel locker</label>
                 <input type="radio" id="q-dest-post_office" name="destination" value="post_office"><label for="q-dest-post_office">Post office</label>
               </div>
+              <p id="q-dest-hint" class="hint" hidden>Only next-day delivery goes to a parcel locker or a post office.</p>
             </fieldset>
             <fieldset class="field">
               <legend>Box size <span class="optional">optional</span></legend>
@@ -75,7 +96,7 @@
           <div id="quote-results" class="results" tabindex="-1" aria-live="polite">
             <div class="results-empty">
               <p class="results-empty-title">Every carrier, one comparison</p>
-              <p>Enter the parcel and press Compare. You will see shipping, the cash-on-delivery fee and the payout fee for each carrier, cheapest first, and what the published rules do not allow.</p>
+              <p>Choose when it should arrive, enter the parcel and press Compare. You will see when each carrier delivers, its shipping, cash-on-delivery and payout fees, cheapest first, and what the published rules do not allow.</p>
             </div>
           </div>
         </div>
