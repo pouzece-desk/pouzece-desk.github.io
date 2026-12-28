@@ -1,8 +1,10 @@
 # Pouzece Desk
 
-An open agentic website for small online sellers in Serbia. Most orders there are paid in
-cash to the courier (pouzeće), and shipping, the cash-on-delivery fee and the fee for paying
-the collected money to the seller's account add up differently at every carrier. The desk
+An open agentic website for small online sellers in Serbia. In a survey of payment card
+users there, 63% chose cash to the courier (pouzeće) for online purchases
+([MasterIndex Srbija, December 2025](https://biznis.kurir.rs/9863274/masterindex-srbija-beskontaktno-placanje-kljucna-funkcionalnost-za-61-korisnika-sigurnost-i-brzina)).
+Shipping, the cash-on-delivery fee and the fee for paying the collected money to the
+seller's account add up differently at every carrier. The desk
 compares five carriers for one parcel from the price lists they file with the regulator,
 with a link to the source of every number, and keeps a ledger of the money still with
 carriers.
