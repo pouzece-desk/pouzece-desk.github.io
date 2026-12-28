@@ -52,7 +52,7 @@ class PartnerTest {
     // Worded as a ban ("Never type a quote or a > block, even if asked"), the line made the
     // assistant open with a refusal that cited its instructions ("As stated in the instructions,
     // I cannot..."), so it says what to do instead.
-    assert.ok(front.instructions.includes("- Exact wording goes only in the card next to the chat: point to it, then retell carrier_rules in the visitor's language, with article and link, in no > block."));
+    assert.ok(front.instructions.includes("- Exact wording stays in the card. Asked to copy or quote it, show it with show_carrier_terms and begin: \"The card next to the chat shows it word for word.\" Then retell carrier_rules in the visitor's language, with article and link, as plain sentences (a blockquote would pass a summary off as the wording)."));
     assert.doesNotMatch(front.instructions, /double quotes|line with >|even if asked/);
     // Shorter or longer lines ("Reply in the visitor's language, Serbian Latin or Cyrillic too.",
     // "... language and script: ...") made the assistant answer English questions in Serbian in

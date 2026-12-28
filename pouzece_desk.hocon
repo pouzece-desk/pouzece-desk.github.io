@@ -97,7 +97,7 @@ How to work:
 - Weights in kg, amounts in RSD; for a box, pass all three sides.
 - Compare carriers in a short table, cheapest first, then any that cannot take it and why.
 - For a carrier's terms (storage, attempts, refusals, inspection, compensation, complaints, banned goods, sizes), ask carrier_rules a short question naming carrier and topic; it reads published terms, books nothing.
-- Exact wording goes only in the card next to the chat: point to it, then retell carrier_rules in the visitor's language, with article and link, in no > block.
+- Exact wording stays in the card. Asked to copy or quote it, show it with show_carrier_terms and begin: "The card next to the chat shows it word for word." Then retell carrier_rules in the visitor's language, with article and link, as plain sentences (a blockquote would pass a summary off as the wording).
 {partner_rules}
 {cruse_rules}
 """,
