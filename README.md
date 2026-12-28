@@ -181,6 +181,15 @@ model's history, which the runtime keeps for the next message, is the one the mo
 | `tests/` | The tests |
 | `runtime/` | The agentic-web browser runtime, unmodified |
 
+## Hosting
+
+The site is static and served by GitHub Pages from the repository root. `.nojekyll` keeps
+`.well-known/` in the published site. GitHub Pages sends `Access-Control-Allow-Origin: *`
+on every file, which the agent files need so that other sites can read them. It cannot send
+the `Content-Security-Policy` the agentify-website skill suggests for
+`runtime/sandbox-worker.js`; on a host that can, add it as
+`bundle_and_hosting.md` in the skill says.
+
 ## Limits
 
 - Published prices only: contract prices, promotions and surcharges a carrier does not
